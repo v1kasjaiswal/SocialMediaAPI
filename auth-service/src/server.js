@@ -1,0 +1,41 @@
+import express from "express";
+import connectDB from "./database/db.js";
+import globalErrorHandler from "./middlewares/error.middleware.js";
+import helmet from "helmet";
+import cors from "cors";
+import authRouter from "./routes/auth.routes.js";
+import essenstialCreds from "./validators/creds.validate.js";
+import loggerMiddleware from "./middlewares/logger.middleware.js";
+import logger from "./utils/logger.util.js";
+import redisRateLimiterMiddleware from "./middlewares/rate.limit.middleware.js";
+// import corsConfig from "./configs/cors.config.js";
+
+//* Connecting Auth Microservice DB
+await connectDB();
+
+const app = express();
+
+app.use(express.json()); //* JSON Body Parser
+app.use(helmet()); //* Helmet for Security
+app.use(cors()); //* Simple CORS Configuration
+// app.use(corsConfig());   //* CORS Configuration
+
+app.use(loggerMiddleware);
+app.use(redisRateLimiterMiddleware);
+
+
+//!!! Main Routes
+app.use("/api/auth", authRouter);
+
+
+//! Global Error Handler Middleware to catch All Errors
+app.use(globalErrorHandler);
+
+app.listen(essenstialCreds.PORT, () => {
+  console.log("Auth Microservice Server Started Runnning!");
+});
+
+//* Handling Rejected Promises
+process.on("unhandledRejection", (reason, promise) => {
+  logger.error(`Unhandled Rejection: ${promise} | Reason: ${reason}`)
+})
