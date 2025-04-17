@@ -23,7 +23,7 @@ const redisRateLimiterMiddleware = (req, res, next) => {
             res.status(429).json({
                 status: 429,
                 success: false,
-                message: "API Redis Rate Limit Exceeded, Too Many Requests"
+                message: "API Rate Limit Exceeded, Too Many Requests"
             })
         })
 }

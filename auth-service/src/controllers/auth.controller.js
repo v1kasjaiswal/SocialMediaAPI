@@ -18,18 +18,18 @@ import userSchema from "../schemas/user.schema.js"
 export const registerNewUser = async (req, res) => {
     logger.info("Started Registering New User")
     try {
-        const { error } = await validateAuthSchema(req.body);
+        const { error } = validateAuthSchema(req.body);
 
         if (error) {
             logger.warn("Error: Registration - Auth Service - Invalid Values", error.details[0].message)
             return res.status(400).json({
                 status: 400,
                 success: false,
-                message: error.details[0].message || "Error: Something Went Wrong While Registration"
+                message: error.details[0].message.replace(/"/g, "") || "Error: Something Went Wrong While Registration"
             })
-        } 
+        }
 
-        const { userName, userEmail, userPassword, userRole } = req.body
+        const { userName, userEmail, userPassword, userRole } = req.body;
 
         const isUserAlreadyRegistered = await authModelHandlers.fetchRequestedUser(userName, userEmail);
 
@@ -43,15 +43,7 @@ export const registerNewUser = async (req, res) => {
             })
         }
 
-        if (!userSchema.path("userRole").enumValues.includes(userRole)) {
-            return res.status(403).json({
-                status: 403,
-                success: false,
-                message: "Error: Please Select a Valid User Role"
-            })
-        }
-
-        const newUser = new userSchema({
+        const newUser = new authModelHandlers.authCollection({
             userName: userName,
             userEmail: userEmail,
             userPassword: userPassword,
@@ -88,12 +80,12 @@ export const registerNewUser = async (req, res) => {
         })
     }
     catch (err) {
-        logger.error("Error: Auth Service - Internal Server Error")
+        logger.error("Error: Auth Service - Internal Server Error", err)
 
         res.status(500).json({
             status: 500,
             success: false,
-            message: "Error: Internal Server Error"
+            message: "Error: Internal Server Error"+err
         })
     }
 }

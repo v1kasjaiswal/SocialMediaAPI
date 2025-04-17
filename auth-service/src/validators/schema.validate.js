@@ -1,7 +1,7 @@
 import Joi from "joi";
 import userSchema from "../schemas/user.schema.js";
 
-const validateAuthSchema = async (authData) => {
+const validateAuthSchema = (authData) => {
 
     const authSchema = Joi.object({
         userName: Joi.string().trim().min(2).max(20).required().lowercase(),
@@ -13,7 +13,7 @@ const validateAuthSchema = async (authData) => {
         userIsDeleted: Joi.boolean().default(false)
     })
 
-    return await authSchema.validateAsync(authData);
+    return authSchema.validate(authData);
 }
 
 export default validateAuthSchema;

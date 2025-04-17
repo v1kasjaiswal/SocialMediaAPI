@@ -10,7 +10,7 @@ const userSchema = new mongoose.Schema({
     userPassword: { type: String, required: true, minlength: 8 },
     userRole: { type: String, required: true, enum: ["Admin", "Private User", "Brand", "Creator"], default: "Private User" },
     userEmailIsVerified: { type: Boolean, default: false },
-    userHasVerfiedBadge: { type: Boolean, default: false },
+    userHasVerifiedBadge: { type: Boolean, default: false },
     userIsDeleted: { type: Boolean, default: false },
 }, { timestamps: true })
 
