@@ -9,4 +9,4 @@ const refreshTokenSchema = new mongoose.Schema({
 //* It will Automatically Delete the Docucment as soon as the "authexpiresat" Date is reached
 refreshTokenSchema.index({ authexpiresat: 1 }, { expireAfterSeconds: 0 })
 
-export default refreshTokenSchema;      
+export default refreshTokenSchema;  

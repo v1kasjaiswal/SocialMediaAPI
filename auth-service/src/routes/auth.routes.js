@@ -6,6 +6,12 @@ const authRouter = express.Router();
 
 authRouter.post("/register", apiEndpointLimiter, authControllers.registerNewUser);
 
+authRouter.post("/signin", apiEndpointLimiter, authControllers.signInUser);
+
+authRouter.get("/refreshtoken", apiEndpointLimiter, authControllers.authRefreshToken);
+
+authRouter.get("/signout", apiEndpointLimiter, authControllers.signOutUser)
+
 authRouter.use((req, res) => {
     res.status(404).json({
         status: 404,

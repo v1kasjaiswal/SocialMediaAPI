@@ -9,11 +9,12 @@
 // resendVerificationEmail
 
 import logger from "../utils/logger.util.js"
-import validateAuthSchema from "../validators/schema.validate.js"
+import validateAuthSchema from "../validators/auth.register.schema.validate.js"
 import * as authModelHandlers from "../models/user.auth.model.js"
-import userSchema from "../schemas/user.schema.js"
+import validateSignInSchema from "../validators/auth.signin.schema.validate.js"
+import { generateJWTToken, generateRefreshToken } from "../utils/jwt.util.js"
+import * as tokenModelHandlers from "../models/auth.token.model.js"
 // import * as emailTokenModelHandlers from "../models/email.token.model.js"
-// import { generateJWTToken } from "../utils/jwt.util.js"
 
 export const registerNewUser = async (req, res) => {
     logger.info("Started Registering New User")
@@ -71,8 +72,6 @@ export const registerNewUser = async (req, res) => {
         //     })
         // }
 
-
-
         res.status(201).json({
             status: 201,
             success: true,
@@ -90,20 +89,219 @@ export const registerNewUser = async (req, res) => {
     }
 }
 
-// const signInUser = async (req, res) => {
-//     try {
+export const signInUser = async (req, res) => {
+    try {
+        logger.info("Started SignIn Process")
+        const { error } = validateSignInSchema(req.body);
 
-//     }
-//     catch (err) {
-//         throw new Error
-//     }
-// }
+        if (error) {
+            logger.error("Error: SignIn - Auth Service - Invalid Values", error.details[0].message)
 
-// const signOutUser = async (req, res) => {
-//     try {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: error.details[0].message || "Error: Something went Wrong Wrong During SignIn"
+            })
+        }
 
-//     }
-//     catch (err) {
-//         throw new Error
-//     }
-// }
+        const { userEmail, userPassword } = req.body;
+
+        console.log(userEmail, userPassword)
+
+        const doesUserExists = await authModelHandlers.fetchRequestedUser("", userEmail);
+
+        if (!doesUserExists) {
+            logger.warn("Error: SignIn - Auth Service - No User Found")
+
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: No User with this Email Exists"
+            })
+        }
+
+        const isPasswordValid = await doesUserExists.comparePassword(userPassword)
+
+        if (!isPasswordValid) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Invalid Password Credentials"
+            })
+        }
+        
+        const { refreshToken, expiresAt } = generateRefreshToken()
+
+        const accessToken = generateJWTToken({
+            userId: doesUserExists.id,
+            userRefreshToken: refreshToken,
+            userName: doesUserExists.userName,
+            userEmail: doesUserExists.userEmail,
+            userRole: doesUserExists.userRole,
+            userEmailIsVerified: doesUserExists.userEmailIsVerified,
+            userHasVerifiedBadge: doesUserExists.userHasVerifiedBadge
+        }, "15m");
+
+        logger.info(doesUserExists.id,refreshToken, expiresAt)
+
+        const isAuthTokenSaved = await tokenModelHandlers.saveRefreshToken(doesUserExists.id, refreshToken, expiresAt)
+
+        if (!isAuthTokenSaved) {
+            logger.warn("Something Went Wrong While Saving Refresh Token")
+
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: Something Went Wrong!"
+            })
+        }
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "Login Succesful!",
+            accessToken: accessToken,
+            refreshToken: refreshToken,
+            expiresAt: expiresAt
+        })
+    }
+    catch (err) {
+        logger.error("Error: Auth Service - Internal Server Error", err)
+
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error"+err
+        })
+    }
+}
+
+export const authRefreshToken = async (req, res) => {
+    try {
+        logger.info("Started Refresh Token Process")
+        
+        const { refreshToken } = req.userInfo.refreshToken;
+        
+        if (!refreshToken) {
+            logger.warn("Refresh Token Not Found!")
+
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Refresh Token Not Found!"
+            })
+        }
+
+        const storedAuthToken = await tokenModelHandlers.fetchRefreshToken(refreshToken);
+
+        if (!storedAuthToken || storedAuthToken.authexpiresat < new Date()) {
+            logger.warn("Expired or Invalid Refresh Token")
+
+            return res.status(409).json({
+                status: 409,
+                success: false,
+                message: "Expired or Invalid Refresh Token, Please Login Again!"
+            })
+        }
+
+        const tokenUser = await authModelHandlers.fetchUserById(storedAuthToken.authuser)
+
+        if (!tokenUser) {
+            logger.warn("Requested User Not Found")
+
+            return res.status(404).json({
+                status: 404,
+                success: false,
+                message: "Error: Requested User Not Found!"
+            })
+        }
+        
+        const { reNewedRefreshToken, expiresAt } = generateRefreshToken()
+
+        const rotateAccessToken = generateJWTToken({
+            userId: tokenUser.id,
+            userRefreshToken: reNewedRefreshToken,
+            userName: tokenUser.userName,
+            userEmail: tokenUser.userEmail,
+            userRole: tokenUser.userRole,
+            userEmailIsVerified: tokenUser.userEmailIsVerified,
+            userHasVerifiedBadge: tokenUser.userHasVerifiedBadge
+        }, "15m")
+
+
+        const deletedRefreshToken = await tokenModelHandlers.deleteRefreshToken(refreshToken);
+
+        if (!deletedRefreshToken){
+            logger.warn("Unable to Delete Refresh Token")
+
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Unable to Delete Refresh Token!"
+            })
+        }
+
+        const isAuthTokenSaved = await tokenModelHandlers.saveRefreshToken(tokenUser.id, reNewedRefreshToken, expiresAt);
+
+        if (!isAuthTokenSaved) {
+            logger.warn("Something Went Wrong While Saving Refresh Token")
+
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Something Went Wrong While Saving Refresh Token"
+            })
+        }
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "New Refresh and Access Tokens are Generated Successfully!",
+            accessToken: rotateAccessToken,
+            refreshToken: reNewedRefreshToken
+        })
+    }
+    catch (err) {
+        logger.error("Error: Auth Service - Internal Server Error", err)
+
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error"+err
+        })
+    }
+}
+
+export const signOutUser = async (req, res) => {
+    try {
+        logger.info("Started Sign Out Process")
+        const userRefreshToken = req.userInfo.refreshToken
+
+        const signedOutUser = await tokenModelHandlers.deleteRefreshToken(userRefreshToken)
+
+        if (!signedOutUser) {
+            logger.warn("User SignIn Token Already Expired, Please SignIn Again!")
+
+            return res.status(400).json({
+                status: 400,
+                success: false,  
+                message: "User SignIn Token Already Expired, Please SignIn Again!"
+            })
+        }
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "User Signed out Successfully!"
+        })
+    }
+    catch (err) {
+        logger.error("Error: Auth Service - Internal Server Error", err)
+         
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error"
+        })
+    }
+}
