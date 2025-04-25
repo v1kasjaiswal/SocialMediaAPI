@@ -1,9 +1,10 @@
-import mongose from "mongoose";
+import mongoose from "mongoose";
 import logger from "../utils/logger.util.js";
+import essenstialCreds from "../validators/creds.validate.js";
 
 const connectDB = async () => {
     try {
-        await mongose.connect(process.env.DATABASE_URI);
+        await mongoose.connect(essenstialCreds.DATABASE_URI);
         console.log("Connected to MongoDB!");
         logger.info("Connected to MongoDB Database")
     }

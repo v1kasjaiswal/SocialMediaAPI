@@ -1,13 +1,17 @@
 import Joi from "joi";
 
 const credsSchema = Joi.object({
-    PORT: Joi.number().integer(),
-    AUTH_SERVICE_URL: Joi.string()
+    PORT: Joi.number().integer().required(),
+    AUTH_SERVICE_URL: Joi.string().required(),
+    POST_SERVICE_URL: Joi.string().required(),
+    JWT_SECRET: Joi.string().required()
 })
 
 let essentialCreds = await credsSchema.validateAsync({
     PORT: process.env.PORT,
-    AUTH_SERVICE_URL: process.env.AUTH_SERVICE_URL
+    AUTH_SERVICE_URL: process.env.AUTH_SERVICE_URL,
+    POST_SERVICE_URL: process.env.POST_SERVICE_URL,
+    JWT_SECRET: process.env.JWT_SECRET
 })
 
 export default essentialCreds;

@@ -100,7 +100,7 @@ export const signInUser = async (req, res) => {
             return res.status(400).json({
                 status: 400,
                 success: false,
-                message: error.details[0].message || "Error: Something went Wrong Wrong During SignIn"
+                message: error.details[0].message.replace(/"/g, "") || "Error: Something went Wrong Wrong During SignIn"
             })
         }
 
@@ -303,5 +303,36 @@ export const signOutUser = async (req, res) => {
             success: false,
             message: "Error: Internal Server Error"
         })
+    }
+}
+
+export const getAllUsers = async (req, res) => {
+    try {
+        const users = await authModelHandlers.fetchAllUsers();
+
+        if (users.length === 0) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: No Users Found!"
+            })
+        }
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "Users Found",
+            users: users
+        })
+    }
+    catch (err) {
+        logger.error("Error: Auth Service - Internal Server Error", err)
+         
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error"
+        })
+
     }
 }

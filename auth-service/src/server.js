@@ -23,10 +23,18 @@ app.use(cors()); //* Simple CORS Configuration
 app.use(loggerMiddleware);
 app.use(redisRateLimiterMiddleware);
 
-
 //!!! Main Routes
 app.use("/api/auth", authRouter);
 
+app.use((req, res) => {
+  logger.error("Error: Auth Microservice - Requested Page Not Found!")
+
+  return res.status(404).json({
+    status: 404,
+    success: false,
+    message: "Error: Requested Page Not Found!"
+  })
+})
 
 //! Global Error Handler Middleware to catch All Errors
 app.use(globalErrorHandler);

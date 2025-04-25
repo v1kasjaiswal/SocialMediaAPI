@@ -4,13 +4,17 @@ import apiEndpointLimiter from "../middlewares/endpoint.middleware.js";
 
 const authRouter = express.Router();
 
-authRouter.post("/register", apiEndpointLimiter, authControllers.registerNewUser);
+authRouter.use(apiEndpointLimiter)
 
-authRouter.post("/signin", apiEndpointLimiter, authControllers.signInUser);
+authRouter.post("/register", authControllers.registerNewUser);
 
-authRouter.get("/refreshtoken", apiEndpointLimiter, authControllers.authRefreshToken);
+authRouter.post("/signin", authControllers.signInUser);
 
-authRouter.get("/signout", apiEndpointLimiter, authControllers.signOutUser)
+authRouter.get("/refreshtoken", authControllers.authRefreshToken);
+
+authRouter.get("/signout", authControllers.signOutUser)
+
+authRouter.get("/all", authControllers.getAllUsers);
 
 authRouter.use((req, res) => {
     res.status(404).json({

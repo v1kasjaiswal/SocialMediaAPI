@@ -8,3 +8,5 @@ export const authCollection = authDB.model("user", userSchema);
 export const fetchRequestedUser = async (userName, userEmail) => await authCollection.findOne({ $or: [{ userName: userName }, { userEmail: userEmail }] })
 
 export const fetchUserById = async (userId) => await authCollection.findById(userId)
+
+export const fetchAllUsers = async () => await authCollection.find()

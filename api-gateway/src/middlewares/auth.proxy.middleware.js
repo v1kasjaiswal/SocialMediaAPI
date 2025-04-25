@@ -1,20 +1,10 @@
 import logger from "../utils/logger.util.js"
 import proxy from "express-http-proxy"
 import essentialCreds from "../validators/creds.validator.js";
+import proxyOptioons from "../utils/proxy.options.util.js";
 
-const apiProxyMiddleware = proxy( essentialCreds.AUTH_SERVICE_URL, {
-    proxyReqPathResolver: (req) => {
-        return req.originalUrl.replace("/v1", "/api")
-    },
-    proxyErrorHandler: (err, res, next) => {
-        logger.warn(`Error: ${err.message} ${err}`)
-
-        res.status(500).json({
-            status: 500,
-            success: false,
-            message: err.message || "Error: Internal Server Error"
-        })
-    },
+const authServiceProxyMiddleware = proxy( essentialCreds.AUTH_SERVICE_URL, {
+    ...proxyOptioons,
     proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
         proxyReqOpts.headers["Content-Type"] = "application/json"
         
@@ -27,4 +17,4 @@ const apiProxyMiddleware = proxy( essentialCreds.AUTH_SERVICE_URL, {
     }
 })
 
-export default apiProxyMiddleware;
+export default authServiceProxyMiddleware;

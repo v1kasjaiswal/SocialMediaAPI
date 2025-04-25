@@ -5,7 +5,9 @@ import cors from "cors";
 import helmet from "helmet";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import apiEndpointLimiter from "./middlewares/endpoint.middleware.js";
-import apiProxyMiddleware from "./middlewares/api.proxy.middleware.js";
+import authServiceProxyMiddleware from "./middlewares/auth.proxy.middleware.js";
+import postServiceProxyMiddleware from "./middlewares/post.proxy.middleware.js";
+import authMiddleware from "./middlewares/auth.middleware.js";
 
 const app = express();
 
@@ -16,13 +18,15 @@ app.use(helmet());
 app.use(loggerMiddleware);
 app.use(apiEndpointLimiter);
 
-app.use("/v1/auth", apiProxyMiddleware);
-
+app.use("/v1/auth", authServiceProxyMiddleware);
+app.use("/v1/post", authMiddleware, postServiceProxyMiddleware);
 
 app.use(globalErrorHandler);
 
 app.listen(await essentialCreds.PORT, () => {
   console.log("API Gateway Server Started Running!", essentialCreds.PORT);
+  console.log("API Gateway Server Started Running!", essentialCreds.AUTH_SERVICE_URL);
+  console.log("API Gateway Server Started Running!", essentialCreds.POST_SERVICE_URL);
 });
 
 process.on("unhandledRejection", (reason, promise) => {
