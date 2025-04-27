@@ -4,9 +4,9 @@ import logger from "../utils/logger.util.js"
 
 const authMiddleware = (req, res, next) => {
     try {
-        const authorizedUserId = req.headers["x-user-id"]
+        const userId = req.headers["x-user-id"]
 
-        if (!authorizedUserId) {
+        if (!userId) {
             logger.error("Error: Post Microservice - Authorized UserId Required")
 
             return res.status(300).json({
@@ -16,7 +16,7 @@ const authMiddleware = (req, res, next) => {
             })
         }
 
-        req.userInfo = {authorizedUserId}
+        req.userId = userId
 
         next()
     }

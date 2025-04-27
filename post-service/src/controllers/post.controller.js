@@ -2,6 +2,14 @@ import logger from "../utils/logger.util.js";
 import validatePostSchema from "../validators/post.validator.js";
 import * as postModelHandlers from "../models/post.model.js";
 
+const invalidateCache = async (req, postId) => {
+  const cachedKeys = await req.redisClient.keys("posts:*")
+
+  if (cachedKeys.length > 0) {
+    await req.redisClient.del(cachedKeys);
+  }
+}
+
 export const createPost = async (req, res) => {
   try {
     if (!req.body) {
@@ -33,7 +41,9 @@ export const createPost = async (req, res) => {
       });
     }
 
-    const newPost = await postModelHandlers.createNewPost(req.userInfo.userId, postDescription, postMedia, postPrivacy, postHashTags)
+    const newPost = await postModelHandlers.createNewPost(req.userId, postDescription, postMedia, postPrivacy, postHashTags)
+
+    await invalidateCache(req, newPost._id.toString());
 
     if (!newPost) {
       return res.status(500).json({
@@ -62,7 +72,40 @@ export const createPost = async (req, res) => {
 
 export const getAllPosts = async (req, res) => {
   try {
-    const allPosts = await postModelHandlers.fetchAllPosts()
+    const page = parseInt(req.query.page) || 1;
+
+    const limit = parseInt(req.query.limit) || 10;
+
+    const skip = (page - 1) * limit;
+
+    const totalPosts = await postModelHandlers.fetchPostsCount();
+    
+    const maxPages = Math.ceil(totalPosts / limit);
+
+    const sortBy = req.query.sortBy || "createdAt";
+
+    const order = req.query.order === "asc" ? 1 : -1
+
+    const sort = { [sortBy]:  order }
+
+    const cacheKey = `posts:${page}:${limit}:${sort}:${order}`
+
+    const cachedKeys = await req.redisClient.get(cacheKey)
+
+    if (cachedKeys) {
+      return res.status(200).json({
+        status: 200,
+        success: true,
+        message: "Success using Cached Data",
+        page: page,
+        limit: limit, 
+        skip: skip,
+        maxPages: maxPages,
+        posts: JSON.parse(cachedKeys)
+      })
+    }
+
+    const allPosts = await postModelHandlers.fetchAllPosts(limit, skip, sort)
 
     if (allPosts.length === 0) {
       return res.status(300).json({
@@ -72,20 +115,26 @@ export const getAllPosts = async (req, res) => {
       })
     }
 
+    await req.redisClient.setex(cacheKey, 300, JSON.stringify(allPosts))
+
     res.status(200).json({
       status: 200,
       success: true,
       message: "Success: Fetched All Posts",
-      data: all
+      page: page,
+      limit: limit, 
+      skip: skip,
+      maxPages: maxPages,
+      data: allPosts
     })
   }
   catch (err) {
-    logger.error("Error: Post Service - Get All Posts")
+    logger.error("Error: Post Service - Get All Posts", err)
 
     res.status(500).json({
       status: 500,
       success: false,
-      message: "Error: Internal Server Error!"
+      message: "Error: Internal Server Error!"+err
     })
   }
 }
@@ -93,6 +142,19 @@ export const getAllPosts = async (req, res) => {
 export const getPostById = async (req, res) => {
   try {
     const postId = req.params.postId;
+
+    const cacheKey = `post:${postId}`
+
+    const cachedPost = await req.redisClient.get(cacheKey);
+
+    if (cachedPost) {
+      return res.status(200).json({
+        status: 200,
+        success: true,
+        message: "Success using Cache",
+        post: JSON.parse(cachedPost)
+      })
+    }
 
     const doesPostExists = await postModelHandlers.fetchPostById(postId);
 
@@ -105,6 +167,8 @@ export const getPostById = async (req, res) => {
         message: "Error: Requested Post ID Doesn't Exists!"
       })
     }
+
+    await req.redisClient.setex(cacheKey, 3600, JSON.stringify(doesPostExists));
 
     res.status(200).json({
       status: 200,
@@ -126,7 +190,7 @@ export const getPostById = async (req, res) => {
 
 export const deletePostById = async (req, res) => {
   try {
-    const postId = req.query.id;
+    const postId = req.params.postId;
 
     const doesPostExists = await postModelHandlers.fetchPostById(postId);
 
@@ -140,7 +204,7 @@ export const deletePostById = async (req, res) => {
       })
     }
 
-    if (doesPostExists.userId !== req.userInfo.userId) {
+    if (doesPostExists.userId.toString() !== req.userId) {
       return res.status(300).json({
         status: 300,
         success: false,
@@ -167,12 +231,12 @@ export const deletePostById = async (req, res) => {
     })
   }
   catch (err) {
-    logger.error("Error: Post Service - Get All Posts")
+    logger.error("Error: Post Service - Get All Posts", err)
 
     res.status(500).json({
       status: 500,
       success: false,
-      message: "Error: Internal Server Error!"
+      message: "Error: Internal Server Error!"+err
     })
   }
 }

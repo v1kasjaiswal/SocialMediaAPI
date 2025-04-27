@@ -7,6 +7,10 @@ import loggerMiddleware from "./middlewares/logger.middleware.js";
 import globalErrorHandler from "./middlewares/error.middleware.js";
 import postRouter from "./routes/post.routes.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limit.middleware.js";
+import connectDB from "./database/db.js";
+import { Redis } from "ioredis";
+
+await connectDB();
 
 const app = express();
 
@@ -14,10 +18,16 @@ app.use(express.json())
 app.use(cors())
 app.use(helmet())
 
+const redisClient = new Redis(essenstialCreds.REDIS_URI)
+
 app.use(loggerMiddleware);
 app.use(apiRateLimiterMiddleware);
 
-app.use("/api/post/", postRouter)
+app.use("/api/post/", (req, res, next) => {
+    req.redisClient = redisClient
+    next();
+},
+postRouter)
 
 app.use((req, res) => {
     return res.status(404).json({

@@ -134,7 +134,6 @@ export const signInUser = async (req, res) => {
 
         const accessToken = generateJWTToken({
             userId: doesUserExists.id,
-            userRefreshToken: refreshToken,
             userName: doesUserExists.userName,
             userEmail: doesUserExists.userEmail,
             userRole: doesUserExists.userRole,
@@ -180,7 +179,7 @@ export const authRefreshToken = async (req, res) => {
     try {
         logger.info("Started Refresh Token Process")
         
-        const { refreshToken } = req.userInfo.refreshToken;
+        const { refreshToken } = req.refreshToken;
         
         if (!refreshToken) {
             logger.warn("Refresh Token Not Found!")
@@ -220,7 +219,6 @@ export const authRefreshToken = async (req, res) => {
 
         const rotateAccessToken = generateJWTToken({
             userId: tokenUser.id,
-            userRefreshToken: reNewedRefreshToken,
             userName: tokenUser.userName,
             userEmail: tokenUser.userEmail,
             userRole: tokenUser.userRole,

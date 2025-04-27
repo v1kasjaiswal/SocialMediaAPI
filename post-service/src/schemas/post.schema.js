@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
 
 const postSchema = new mongoose.Schema({
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: "user", required: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "user" },
     postDescription: { type: String, required: true, maxlength: 1000 },
     postMedia: [ {
-        mediaId: { type: String, required: true, unique: true },
+        mediaId: { type: String, required: true },
         mediaUrl: { type: String, required: true },
         mediaType: { type: String, enum: ["image", "video"], required: true },   
     } ],

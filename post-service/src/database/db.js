@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import essenstialCreds from "../validators/creds.validator.js";
+import logger from "../utils/logger.util.js";
 
 const connectDB = async () => {
     try {

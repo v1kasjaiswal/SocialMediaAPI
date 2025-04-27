@@ -1,7 +1,9 @@
 import postSchema from "../schemas/post.schema.js";
-import { authDB } from "../../../auth-service/src/models/user.auth.model.js";
+import mongoose from "mongoose";
 
-const postCollection = authDB.model("post", postSchema);
+const postDB = mongoose.connection.useDb("PostDB");
+
+const postCollection = postDB.model("post", postSchema);
 
 export const createNewPost = async (userId, postDescription, postMedia, postPrivacy, postHashTags) => await postCollection.create({
     userId: userId,
@@ -12,8 +14,10 @@ export const createNewPost = async (userId, postDescription, postMedia, postPriv
     postHashTags: postHashTags
 })
 
-export const fetchAllPosts = async () => await postCollection.find();
+export const fetchAllPosts = async (limit, skip, sort) => await postCollection.find().limit(limit).skip(skip).sort(sort);
 
 export const fetchPostById = async (postId) => await postCollection.findById(postId);
 
 export const deletePostById = async (postId) => await  postCollection.findByIdAndDelete(postId)
+
+export const fetchPostsCount = async () => await postCollection.countDocuments();
