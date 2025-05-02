@@ -1,13 +1,13 @@
 import proxy from "express-http-proxy"
 import essentialCreds from "../validators/creds.validator.js"
 import logger from "../utils/logger.util.js"
-import proxyOptioons from "../utils/proxy.options.util.js"
+import proxyOptions from "../utils/proxy.options.util.js"
 
 const postServiceProxyMiddleware = proxy(essentialCreds.POST_SERVICE_URL, {
-    ...proxyOptioons,
+    ...proxyOptions,
     proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
         proxyReqOpts.headers["Content-Type"] = "application/json"
-        proxyReqOpts.headers["x-user-id"] = srcReq.userInfo.userId
+        proxyReqOpts.headers["x-user-id"] = srcReq.userInfo.userId  
         
         return proxyReqOpts
     },
@@ -18,4 +18,4 @@ const postServiceProxyMiddleware = proxy(essentialCreds.POST_SERVICE_URL, {
     }
 })
 
-export default postServiceProxyMiddleware;
+export default postServiceProxyMiddleware;  

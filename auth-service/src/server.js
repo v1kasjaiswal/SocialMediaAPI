@@ -7,7 +7,7 @@ import authRouter from "./routes/auth.routes.js";
 import essenstialCreds from "./validators/creds.validate.js";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import logger from "./utils/logger.util.js";
-import redisRateLimiterMiddleware from "./middlewares/rate.limit.middleware.js";
+import redisRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 // import corsConfig from "./configs/cors.config.js";
 
 //* Connecting Auth Microservice DB

@@ -6,7 +6,7 @@ import helmet from "helmet";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import globalErrorHandler from "./middlewares/error.middleware.js";
 import postRouter from "./routes/post.routes.js";
-import apiRateLimiterMiddleware from "./middlewares/rate.limit.middleware.js";
+import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 import connectDB from "./database/db.js";
 import { Redis } from "ioredis";
 

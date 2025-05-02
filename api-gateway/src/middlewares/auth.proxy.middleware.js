@@ -1,10 +1,10 @@
 import logger from "../utils/logger.util.js"
 import proxy from "express-http-proxy"
 import essentialCreds from "../validators/creds.validator.js";
-import proxyOptioons from "../utils/proxy.options.util.js";
+import proxyOptions from "../utils/proxy.options.util.js";
 
 const authServiceProxyMiddleware = proxy( essentialCreds.AUTH_SERVICE_URL, {
-    ...proxyOptioons,
+    ...proxyOptions,
     proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
         proxyReqOpts.headers["Content-Type"] = "application/json"
         

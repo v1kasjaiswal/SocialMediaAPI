@@ -1,6 +1,6 @@
 import logger from "./logger.util.js";
 
-const proxyOptioons = {
+const proxyOptions = {
     proxyReqPathResolver: (req) => {
             return req.originalUrl.replace("/v1", "/api")
         },
@@ -15,4 +15,4 @@ const proxyOptioons = {
     }
 }
 
-export default proxyOptioons;
+export default proxyOptions;

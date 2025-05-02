@@ -3,8 +3,10 @@ import validatePostSchema from "../validators/post.validator.js";
 import * as postModelHandlers from "../models/post.model.js";
 
 const invalidateCache = async (req, postId) => {
-  const cachedKeys = await req.redisClient.keys("posts:*")
+  const postKey = `post:${postId}`
+  await req.redisClient.del(postKey);
 
+  const cachedKeys = await req.redisClient.keys("posts:*")
   if (cachedKeys.length > 0) {
     await req.redisClient.del(cachedKeys);
   }
@@ -223,6 +225,8 @@ export const deletePostById = async (req, res) => {
         message: "Error: Unable to Delete Requested Post Id"
       })
     }
+
+    await invalidateCache(req, deletedPost._id.toString());
 
     res.status(200).json({
       status: 200,
