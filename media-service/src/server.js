@@ -8,8 +8,14 @@ import connectDB from "./database/db.js";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import mediaRouter from "./routes/media.route.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
+import connectRabbitMQ from "./utils/amqp.util.js";
+import { consumeEvent } from "./utils/amqp.util.js";
+import deleteMediaHandler from "./handlers/event.handler.js";
 
 await connectDB();
+await connectRabbitMQ();
+
+await consumeEvent("post.deleted", deleteMediaHandler);
 
 const app = express();
 

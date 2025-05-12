@@ -1,11 +1,9 @@
 import mediaSchema from "../schema/media.schema.js";
 import mongoose from "mongoose";
 
-const mediaDB = mongoose.connection.useDb("mediaDB")
+const postDB = mongoose.connection.useDb("PostDB")
 
-const mediaCollection = mediaDB.model("media", mediaSchema)
-
-export const fetchALlPosts = async () => await mediaCollection.find();
+const mediaCollection = postDB.model("media", mediaSchema);
 
 export const saveUploadedMedia = async (userId, mediaName, mediaPubId, mediaUrl, mediaType) => await mediaCollection.create({
     userId: userId,
@@ -14,3 +12,9 @@ export const saveUploadedMedia = async (userId, mediaName, mediaPubId, mediaUrl,
     mediaUrl: mediaUrl,
     mediaType: mediaType  
 })
+
+export const fetchAllMedias = async () => await mediaCollection.find(); 
+
+export const fetchMediasToBeDeleted = async (mediaIds) => await mediaCollection.find({ _id: { $in: mediaIds } });
+
+export const deleteMediaById = async (mediaId) => await mediaCollection.findByIdAndDelete(mediaId);

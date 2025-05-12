@@ -1,5 +1,5 @@
 import express from "express";
-import essenstialCreds from "./validators/creds.validator.js";
+import essentialCreds from "./validators/creds.validator.js";
 import logger from "./utils/logger.util.js";
 import cors from "cors";
 import helmet from "helmet";
@@ -9,8 +9,10 @@ import postRouter from "./routes/post.routes.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 import connectDB from "./database/db.js";
 import { Redis } from "ioredis";
+import connectRabbitMQ from "./utils/amqp.util.js";
 
 await connectDB();
+await connectRabbitMQ();
 
 const app = express();
 
@@ -18,7 +20,7 @@ app.use(express.json())
 app.use(cors())
 app.use(helmet())
 
-const redisClient = new Redis(essenstialCreds.REDIS_URI)
+const redisClient = new Redis(essentialCreds.REDIS_URI)
 
 app.use(loggerMiddleware);
 app.use(apiRateLimiterMiddleware);
@@ -39,7 +41,7 @@ app.use((req, res) => {
 
 app.use(globalErrorHandler);
 
-app.listen(essenstialCreds.PORT, () => {
+app.listen(essentialCreds.PORT, () => {
     logger.info("Post Microservice Server Started Running!")
 
     console.log("Post Microservice Server Started Running!")

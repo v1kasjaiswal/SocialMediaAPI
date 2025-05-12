@@ -9,7 +9,7 @@ const mediaServiceProxyMiddleware = proxy(essentialCreds.MEDIA_SERVICE_URL, {
         proxyReqOpts.headers["x-user-id"] = srcReq.userInfo.userId
         
         //* If not passed content-type as multipart/form-data then also it will work, coz browsers/postman are smart enough to handle it.
-        if (!srcReq.headers["content-type"].startsWith("multipart/form-data")) {
+        if (!srcReq.headers["content-type"] || !srcReq.headers["content-type"].startsWith("multipart/form-data")) {
             proxyReqOpts.headers["content-type"] = "application/json"
         }
 

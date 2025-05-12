@@ -11,4 +11,6 @@ mediaRouter.use(authMiddleware);
 
 mediaRouter.post("/upload", multerMiddleware, mediaControllers.uploadMedia);
 
+mediaRouter.get("/all", mediaControllers.getAllMedias);
+
 export default mediaRouter;

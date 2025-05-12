@@ -1,6 +1,7 @@
 import logger from "../utils/logger.util.js";
 import validatePostSchema from "../validators/post.validator.js";
 import * as postModelHandlers from "../models/post.model.js";
+import { publishEvent } from "../utils/amqp.util.js";
 
 const invalidateCache = async (req, postId) => {
   const postKey = `post:${postId}`
@@ -185,7 +186,7 @@ export const getPostById = async (req, res) => {
     res.status(500).json({
       status: 500,
       success: false,
-      message: "Error: Internal Server Error!"
+      message: "Error: Internal Server Error!"+err
     })
   }
 }
@@ -214,6 +215,13 @@ export const deletePostById = async (req, res) => {
       })
     }
 
+    // Publish Media Deleting Event
+    await publishEvent("post.deleted", {
+      postId: postId,
+      userId: req.userId,
+      mediaIds: doesPostExists.postMedia
+    })
+
     const deletedPost = await postModelHandlers.deletePostById(postId);
 
     if (!deletedPost) {
@@ -235,7 +243,7 @@ export const deletePostById = async (req, res) => {
     })
   }
   catch (err) {
-    logger.error("Error: Post Service - Get All Posts", err)
+    logger.error("Error: Post Service - Delete a Post", err)
 
     res.status(500).json({
       status: 500,

@@ -7,7 +7,8 @@ const credsSchema = Joi.object({
     REDIS_URI: Joi.string().required(),
     IMAGEKIT_PUB_KEY: Joi.string().required(),
     IMAGEKIT_PRV_KEY: Joi.string().required(),
-    IMAGEKIT_ENDPOINT: Joi.string().required()
+    IMAGEKIT_ENDPOINT: Joi.string().required(),
+    RABBITMQ_URL: Joi.string().required()
 })
 
 const essentialCreds = await credsSchema.validateAsync({
@@ -17,7 +18,8 @@ const essentialCreds = await credsSchema.validateAsync({
     REDIS_URI: process.env.REDIS_URI,
     IMAGEKIT_PUB_KEY: process.env.IMAGEKIT_PUB_KEY,
     IMAGEKIT_PRV_KEY: process.env.IMAGEKIT_PRV_KEY,
-    IMAGEKIT_ENDPOINT: process.env.IMAGEKIT_ENDPOINT
+    IMAGEKIT_ENDPOINT: process.env.IMAGEKIT_ENDPOINT,
+    RABBITMQ_URL: process.env.RABBITMQ_URL
 })
 
 export default essentialCreds;

@@ -1,5 +1,5 @@
 import * as mediaModelHandlers from "../models/media.model.js"
-import uploadMediaToImageKit from "../utils/imagekit.util.js"
+import * as imageKitHandlers from "../utils/imagekit.util.js"
 import logger from "../utils/logger.util.js"
 
 export const uploadMedia = async (req, res) => {
@@ -27,7 +27,7 @@ export const uploadMedia = async (req, res) => {
             
             logger.info("Intialized Media Uploading Process")
             
-            const uploadedMedia = await uploadMediaToImageKit(file)
+            const uploadedMedia = await imageKitHandlers.uploadMediaToImageKit(file)
             
             if (!uploadedMedia) {
                 return res.status(500).json({
@@ -66,6 +66,36 @@ export const uploadMedia = async (req, res) => {
             status: 500,
             success: false,
             message: "Error: Internal Server Error!"+err.message
+        })
+    }
+}
+
+export const getAllMedias = async (req, res) => {
+    try {
+        const allMedias = await mediaModelHandlers.fetchAllMedias();
+
+        if (allMedias.length === 0) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: There Are No Media Files to Display!"
+            })
+        }
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "Success: Media Files Found!",
+            mediaFiles: allMedias
+        })
+    }
+    catch (err) {
+        logger.error("Error: Internal Server Error"+err)
+
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error!"+err
         })
     }
 }
