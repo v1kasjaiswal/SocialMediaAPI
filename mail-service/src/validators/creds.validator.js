@@ -6,7 +6,8 @@ const credsSchema = Joi.object({
     RABBITMQ_URL: Joi.string().required(),
     REDIS_URI: Joi.string().required(),
     MAIL_USER: Joi.string().required().email(),
-    MAIL_PASS: Joi.string().required()
+    MAIL_PASS: Joi.string().required(),
+    RESEND_API_KEY: Joi.string().required()
 })
 
 const essentialCreds = await credsSchema.validateAsync({
@@ -15,7 +16,8 @@ const essentialCreds = await credsSchema.validateAsync({
     RABBITMQ_URL: process.env.RABBITMQ_URL,
     REDIS_URI: process.env.REDIS_URI,
     MAIL_USER: process.env.MAIL_USER,
-    MAIL_PASS: process.env.MAIL_PASS
+    MAIL_PASS: process.env.MAIL_PASS,
+    RESEND_API_KEY: process.env.RESEND_API_KEY
 })
 
 export default essentialCreds;
