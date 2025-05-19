@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const emailTokenSchema = new mongoose.Schema({
-    authuser: { type: mongoose.Schema.Types.ObjectId, ref: "user", required: true, unique: true },
+    authuser: { type: mongoose.Schema.Types.ObjectId, ref: "user", required: true },
     emailtoken: { type: String, required: true, unique: true },
     emailexpiresat: { type: Date, required: true },
 }, { timestamps: true })

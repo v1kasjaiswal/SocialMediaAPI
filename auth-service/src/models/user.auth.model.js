@@ -10,3 +10,7 @@ export const fetchRequestedUser = async (userName, userEmail) => await authColle
 export const fetchUserById = async (userId) => await authCollection.findById(userId)
 
 export const fetchAllUsers = async () => await authCollection.find()
+
+export const updateIsEmailVerified = async (userId) => await authCollection.findOneAndUpdate({ _id: userId }, {
+    userEmailIsVerified: true
+})

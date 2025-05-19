@@ -12,9 +12,13 @@ authRouter.post("/signin", authControllers.signInUser);
 
 authRouter.get("/refreshtoken", authControllers.authRefreshToken);
 
-authRouter.get("/signout", authControllers.signOutUser)
+authRouter.get("/signout", authControllers.signOutUser);
 
 authRouter.get("/all", authControllers.getAllUsers);
+
+authRouter.get("/verify-mail", authControllers.verifyUserEmail)
+
+authRouter.get("/resend-mail", authControllers.resendVerificationEmail)
 
 authRouter.use((req, res) => {
     res.status(404).json({

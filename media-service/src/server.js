@@ -43,8 +43,6 @@ app.use(globalErrorHandler);
 
 app.listen(essentialCreds.PORT, () => {
   logger.info("Media Microservice Server Started Running!");
-
-  console.log("Media Microservice Server Started Running!");
 });
 
 process.on("unhandledRejection", (reason, promise) => {

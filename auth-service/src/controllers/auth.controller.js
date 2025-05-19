@@ -14,7 +14,8 @@ import * as authModelHandlers from "../models/user.auth.model.js"
 import validateSignInSchema from "../validators/auth.signin.schema.validate.js"
 import { generateJWTToken, generateRefreshToken } from "../utils/jwt.util.js"
 import * as tokenModelHandlers from "../models/auth.token.model.js"
-// import * as emailTokenModelHandlers from "../models/email.token.model.js"
+import * as emailTokenModelHandlers from "../models/email.token.model.js"
+import { publishEvent } from "../utils/amqp.util.js"
 
 export const registerNewUser = async (req, res) => {
     logger.info("Started Registering New User")
@@ -57,25 +58,32 @@ export const registerNewUser = async (req, res) => {
         const registeredUser = await newUser.save()
         logger.info("New User Registered Successfully!")
 
-        // const userEmailToken = generateJWTToken({ userId: registeredUser._id }, "10m")
+        const userEmailToken = generateJWTToken({ userId: registeredUser._id }, "10m")
 
-        // const userEmailTokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+        const userEmailTokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+        const savedEmailToken = await emailTokenModelHandlers.saveEmailTokenForVerification(registeredUser._id, userEmailToken, userEmailTokenExpiresAt)
 
-        // const savedEmailToken = await emailTokenModelHandlers.saveEmailTokenForVerification(registeredUser._id, userEmailToken, userEmailTokenExpiresAt)
+        if (!savedEmailToken) {
+            logger.warn("Error: Registration - Auth Service - Verify Email Token Failed")
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Something went Wrong While Sending Email Verification Link"
+            })
+        }
 
-        // if (!savedEmailToken) {
-        //     logger.warn("Error: Registration - Auth Service - Verify Email Token Failed")
-        //     return res.status(500).json({
-        //         status: 500,
-        //         success: false,
-        //         message: "Error: Something went Wrong While Sending Email Verification Link"
-        //     })
-        // }
+        await publishEvent("mail.verify", {
+            userId: registeredUser._id,
+            userEmail: registeredUser.userEmail,
+            userEmailVerifyToken: userEmailToken
+        })
+
+        logger.info("Mail Verify Event Published")
 
         res.status(201).json({
             status: 201,
             success: true,
-            message: "New User Registered Successfully!"
+            message: "New User Registered Successfully and Email Verification Sent!"
         })
     }
     catch (err) {
@@ -113,8 +121,8 @@ export const signInUser = async (req, res) => {
         if (!doesUserExists) {
             logger.warn("Error: SignIn - Auth Service - No User Found")
 
-            return res.status(400).json({
-                status: 400,
+            return res.status(403).json({
+                status: 403,
                 success: false,
                 message: "Error: No User with this Email Exists"
             })
@@ -127,6 +135,14 @@ export const signInUser = async (req, res) => {
                 status: 400,
                 success: false,
                 message: "Error: Invalid Password Credentials"
+            })
+        }
+
+        if (!doesUserExists.userEmailIsVerified) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: User Email Verification Pending!"
             })
         }
         
@@ -331,6 +347,133 @@ export const getAllUsers = async (req, res) => {
             success: false,
             message: "Error: Internal Server Error"
         })
+    }
+}
 
+export const verifyUserEmail = async (req, res) => {
+    try {
+        const token = req.query.token 
+        
+        if (!token) {
+            return res.status(400).json({
+                status: 500,
+                success: false,
+                message: "Error: Email Verification Not Found!"
+            })
+        }
+
+        const doesTokenExists = await emailTokenModelHandlers.fetchRequestedVerificationToken(token)
+
+        if (!doesTokenExists) {
+            return res.status(409).json({
+                status: 409,
+                success: false,
+                message: "Error: Email Verification Token Expired Or Already Verified, Try Resending Verification Token!"
+            })
+        }
+
+        const doesUserExists = await authModelHandlers.fetchUserById(doesTokenExists.authuser)
+
+        if (!doesUserExists) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: No User With This Email Exists"
+            })
+        }
+
+        if (doesUserExists.userEmailIsVerified) {
+            return res.status(200).json({
+                status: 200,
+                success: false,
+                message: "Warn: User Email is Already Verified"
+            })
+        }
+
+        const isVerificationUpdated = await authModelHandlers.updateIsEmailVerified(doesTokenExists.authuser)
+
+        if (!isVerificationUpdated) {
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Something Went Wrong, While Verifying Email"
+            })
+        }
+
+        await emailTokenModelHandlers.deleteVerificationToken(doesTokenExists._id)
+
+        res.status(200).json({
+            status: 200,
+            success: true, 
+            message: "Success: User Email Verified Successfully!"
+        })
+    }
+    catch (err) {
+        logger.error("Error: Auth Service - Internal Server Error", err)
+         
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error"
+        })
+    }
+}
+
+export const resendVerificationEmail = async (req, res) => {
+    try {
+        const userEmail = req.query.email
+
+        const isUserRegistered = await authModelHandlers.fetchRequestedUser("", userEmail)
+
+        if (!isUserRegistered) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Requested User Email Not Registered!"
+            })
+        }
+
+        if (isUserRegistered.userEmailIsVerified) {
+            return res.status(409).json({
+                status: 409,
+                success: false,
+                message: "Warn: User Email Is Already Verified"
+            })
+        }
+
+        const userEmailToken = generateJWTToken({ userId: isUserRegistered._id }, "10m")
+
+        const userEmailTokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+        const savedEmailToken = await emailTokenModelHandlers.saveEmailTokenForVerification(isUserRegistered._id, userEmailToken, userEmailTokenExpiresAt)
+
+        if (!savedEmailToken) {
+            logger.warn("Error: Registration - Auth Service - Verify Email Token Failed")
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Something went Wrong While Sending Email Verification Link"
+            })
+        }
+
+        await publishEvent("mail.verify", {
+            userId: isUserRegistered._id,
+            userEmail: isUserRegistered.userEmail,
+            userEmailVerifyToken: userEmailToken
+        })
+
+        logger.info("Mail Verify Event Published")
+
+        res.status(200).json({
+            status: 200,
+            success: false,
+            message: "Resent Email Token Verification!"
+        })
+    }
+    catch (err) {
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error!"+err
+        })
     }
 }

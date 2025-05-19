@@ -1,0 +1,86 @@
+<mjml>
+  <mj-head>
+    <mj-font
+      name="Inter"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    />
+    <mj-attributes>
+      <mj-all font-family="Inter, sans-serif" />
+      <mj-text font-size="16px" color="#333" line-height="1.6" />
+      <mj-button
+        font-size="16px"
+        font-weight="600"
+        border-radius="6px"
+        padding="16px 32px"
+      />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f8f9fa">
+    <!-- Header -->
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text font-size="24px" font-weight="700" color="#111" align="center">
+          Welcome to
+          <span
+            style="
+              background-color: #4a90e2;
+              color: white;
+              padding: 5px 10px;
+              border-radius: 4px;
+            "
+          >
+            Socialmedia API
+          </span>
+          👋
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Card Container -->
+    <mj-section
+      background-color="#ffffff"
+      border-radius="12px"
+      padding="30px 20px"
+    >
+      <mj-column>
+        <mj-text font-size="18px" font-weight="600" color="#111">
+          Hello there,
+        </mj-text>
+
+        <mj-text>
+          Thanks for signing up for <strong>Socialmedia API</strong>! To
+          complete your registration, please use the OTP below to verify your
+          email address.
+        </mj-text>
+
+        <!-- Button -->
+        <mj-button
+          background-color="#4A90E2"
+          color="#ffffff"
+          href="{{userEmailVerificationLink}}"
+          align="center"
+          padding-top="10px"
+        >
+          Verify OTP
+        </mj-button>
+
+        <mj-text padding-top="20px" align="center">
+          This link is valid for the next 10 minutes. If you didn’t request
+          this, please ignore this email.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Footer -->
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text align="center" font-size="14px" color="#999">
+          © 2025 Socialmedia API. All rights reserved.
+        </mj-text>
+        <mj-text align="center" font-size="14px" color="#ccc">
+          Made with ❤️ for modern social connections.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

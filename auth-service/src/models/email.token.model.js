@@ -8,3 +8,9 @@ export const saveEmailTokenForVerification = async (userId, emailToken, emailExp
     emailtoken: emailToken,
     emailexpiresat: emailExpiresAt
 })
+
+export const fetchRequestedVerificationToken = async (emailToken) => await emailTokenCollection.findOne({
+    emailtoken: emailToken
+})
+
+export const deleteVerificationToken = async (tokenId) => await emailTokenCollection.findByIdAndDelete(tokenId)

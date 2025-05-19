@@ -1,4 +1,3 @@
-// import { verifyJWTToken } from "../../../auth-service/src/utils/jwt.util.js";
 import logger from "../utils/logger.util.js";
 import jsonwebtoken from "jsonwebtoken";
 import essentialCreds from "../validators/creds.validator.js";

@@ -22,15 +22,6 @@ const connectRabbitMQ = async () => {
     }
 }
 
-export const publishEvent = async (routingKey, message) => {
-    if (!channel) {
-        await connectRabbitMQ();
-    }
-
-    channel.publish(EXCHANGE_NAME, routingKey, Buffer.from(JSON.stringify(message)))
-    logger.info(`Event Published Successfully: ${routingKey}`)
-} 
-
 export const consumeEvent = async (routingKey, callback) => {
     if (!channel) {
         await connectRabbitMQ();

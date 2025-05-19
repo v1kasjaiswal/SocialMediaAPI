@@ -1,0 +1,26 @@
+{
+  "name": "mail-service",
+  "version": "1.0.0",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "run": "node --env-file=.env ./src/server.js",
+    "dev": "node --watch --env-file=.env ./src/server.js"
+  },
+  "author": "v1kasjaiswal",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "amqplib": "^0.10.8",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "joi": "^17.13.3",
+    "mjml": "^4.15.3",
+    "nodemailer": "^7.0.3",
+    "rate-limiter-flexible": "^7.1.0",
+    "resend": "^4.5.1",
+    "winston": "^3.17.0"
+  }
+}
