@@ -56,6 +56,14 @@ export const createPost = async (req, res) => {
       })
     }
 
+    await publishEvent("post.created", {
+      userId: newPost.userId,
+      postId: newPost._id,
+      postDescription: newPost.postDescription,
+      postHashTags: newPost.postHashTags,
+      postPrivacy: newPost.postPrivacy
+    })
+
     res.status(201).json({
       status: 201,
       success: true,
@@ -233,6 +241,10 @@ export const deletePostById = async (req, res) => {
         message: "Error: Unable to Delete Requested Post Id"
       })
     }
+
+    await publishEvent("search.cleanup", {
+      postId: postId
+    })
 
     await invalidateCache(req, deletedPost._id.toString());
 

@@ -20,7 +20,7 @@ const endpointRateLimiter = rateLimit({
             success: false,
             message: "Error: Too Many Requests, Please Try Again!"
         })
-    },
+    }, 
     store: new RedisStore({
         sendCommand: (...args) => redisClient.call(...args)
     })

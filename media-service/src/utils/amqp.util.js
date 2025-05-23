@@ -5,7 +5,7 @@ import logger from "../../../post-service/src/utils/logger.util.js";
 let channel = null;
 let amqpConnection = null;
 
-const EXCHANGE_NAME = "media_events"
+const EXCHANGE_NAME = "post_events"
 
 const connectRabbitMQ = async () => {
     try {

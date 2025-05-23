@@ -1,8 +1,9 @@
 import winston from "winston";
+import essentialCreds from "../validators/creds.validator.js";
 
 const logger = winston.createLogger({
-    level: true ? "info" : "debug",
-    format: winston.format.combine(
+    level: essentialCreds.NODE_ENV === "PRODUCTION" ? "info" : "debug",
+    format: winston.format.combine( 
         winston.format.timestamp(),
         winston.format.json(),
         winston.format.prettyPrint(),
