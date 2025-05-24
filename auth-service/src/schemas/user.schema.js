@@ -2,9 +2,6 @@ import mongoose from "mongoose";
 import argon2 from "argon2"
 
 const userSchema = new mongoose.Schema({
-    // userfname: { type: String, required: true, trim: true, minlength: 2, maxlength: 20 },
-    // userlname: { type: String, trim: true, maxlength: 20 },
-    // userprofilepic: { type: String, default: "https://cdn-icons-png.flaticon.com/128/3177/3177440.png" },
     userName: { type: String, unique: true, required: true, trim: true, lowercase: true, minlength: 3, maxlength: 15 },
     userEmail: { type: String, unique: true, required: true, trim: true, lowercase: true },
     userPassword: { type: String, required: true, minlength: 8 },

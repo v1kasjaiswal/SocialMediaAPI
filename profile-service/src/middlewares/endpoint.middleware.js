@@ -1,0 +1,25 @@
+import { rateLimit } from "express-rate-limit";
+import { Redis } from "ioredis";
+import essentialCreds from "../validators/creds.validator";
+import logger from "../utils/logger.util";
+
+const redisClient = new Redis(essentialCreds.REDIS_URI);
+
+const endpointRateLimiter = rateLimit({
+    windowMs: 1 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    statusCode: 429,
+    handler: (req, res) => {
+        logger.error(`Error: Too Many Requests, Please Try Again!`)
+
+        res.status(429).json({
+            status: 429,
+            success: false,
+            message: "Error: Too Many Requests, Please Try Again Later!"
+        })
+    }
+})
+
+export default endpointRateLimiter;
