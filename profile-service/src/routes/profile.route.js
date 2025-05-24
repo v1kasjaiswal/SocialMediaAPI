@@ -1,7 +1,7 @@
 import express from "express";
-import endpointRateLimiter from "../middlewares/endpoint.middleware";
-import authMiddleware from "../middlewares/auth.middleware";
-import fetchUserProfile from "../controllers/profile.controller";
+import endpointRateLimiter from "../middlewares/endpoint.middleware.js";
+import authMiddleware from "../middlewares/auth.middleware.js";
+import fetchUserProfile from "../controllers/profile.controller.js";
 
 const profileRouter = express.Router();
 

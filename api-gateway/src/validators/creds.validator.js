@@ -6,6 +6,7 @@ const credsSchema = Joi.object({
     POST_SERVICE_URL: Joi.string().required(),
     MEDIA_SERVICE_URL: Joi.string().required(),
     SEARCH_SERVICE_URL: Joi.string().required(),
+    PROFILE_SERVICE_URL: Joi.string().required(),
     JWT_SECRET: Joi.string().required()
 })
 
@@ -15,6 +16,7 @@ let essentialCreds = await credsSchema.validateAsync({
     POST_SERVICE_URL: process.env.POST_SERVICE_URL,
     MEDIA_SERVICE_URL: process.env.MEDIA_SERVICE_URL,
     SEARCH_SERVICE_URL: process.env.SEARCH_SERVICE_URL,
+    PROFILE_SERVICE_URL: process.env.PROFILE_SERVICE_URL,
     JWT_SECRET: process.env.JWT_SECRET
 })
 

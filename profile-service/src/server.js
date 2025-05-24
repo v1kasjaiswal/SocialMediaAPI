@@ -8,8 +8,14 @@ import { Redis } from "ioredis";
 import connectDB from "./database/db.js";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
+import profileRouter from "./routes/profile.route.js";
+import connectRabbitMQ, { consumeEvent } from "./utils/amqp.util.js";
+import createNewProfile from "./handlers/profile.handler.js";
 
 await connectDB();
+await connectRabbitMQ();
+
+await consumeEvent("profile.create", createNewProfile);
 
 const app = express();
 
@@ -24,7 +30,7 @@ app.use(apiRateLimiterMiddleware);
 app.use("/api/profile", (req, res, next) => {
     req.redisClient = redisClient
     next()
-},  );
+}, profileRouter);
 
 app.use((req, res) => {
     return res.status(404).json({

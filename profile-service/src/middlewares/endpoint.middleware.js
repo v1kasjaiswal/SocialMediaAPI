@@ -1,7 +1,7 @@
 import { rateLimit } from "express-rate-limit";
 import { Redis } from "ioredis";
-import essentialCreds from "../validators/creds.validator";
-import logger from "../utils/logger.util";
+import essentialCreds from "../validators/creds.validator.js";
+import logger from "../utils/logger.util.js";
 
 const redisClient = new Redis(essentialCreds.REDIS_URI);
 

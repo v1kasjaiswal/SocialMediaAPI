@@ -400,6 +400,13 @@ export const verifyUserEmail = async (req, res) => {
             })
         }
 
+        await publishEvent("profile.create", {
+            userId: doesUserExists._id,
+            userName: doesUserExists.userName,
+            userRole: doesUserExists.userRole,
+            userHasVerifiedBadge: doesUserExists.userHasVerifiedBadge
+        })
+
         await emailTokenModelHandlers.deleteVerificationToken(doesTokenExists._id)
 
         res.status(200).json({

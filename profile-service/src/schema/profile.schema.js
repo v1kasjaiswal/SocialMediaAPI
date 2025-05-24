@@ -6,11 +6,13 @@ const profileSchema = new mongoose.Schema({
     userRName: { type: String, required: true, minlength: 2, maxlength: 50, default: "New User" },
     userProfilePic: { type: String, required: true, default: "https://cdn-icons-png.flaticon.com/128/149/149071.png" },
     userRole: { type: String, required: true, enum: ["Admin", "Private User", "Brand", "Creator"], default: "Private User" },
-    userHasVerificationBadge: { type: Boolean, default: false },
-    userBio: { type: String, maxlength: 150 },
-    userSite: { type: String, minlength: 5 },
+    userHasVerifiedBadge: { type: Boolean, default: false },
+    userBio: { type: String, maxlength: 150, default: "" },
+    userSite: { type: String, default: "" },
     userBDay: { type: Date },
-    userGender: { type: String, enum: ["Male", "Female", "Others"] }
+    userGender: { type: String, enum: ["Male", "Female", "Others"], default: "Female" }
 }, { timestamps: true })
+
+profileSchema.index({ userName: "text" })
 
 export default profileSchema;

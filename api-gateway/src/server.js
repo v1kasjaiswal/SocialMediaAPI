@@ -10,6 +10,7 @@ import postServiceProxyMiddleware from "./middlewares/post.proxy.middleware.js";
 import authMiddleware from "./middlewares/auth.middleware.js";
 import mediaServiceProxyMiddleware from "./middlewares/media.proxy.middleware.js";
 import searchServiceProxyMiddleware from "./middlewares/search.proxy.middleware.js";
+import profileServiceProxyMiddleware from "./middlewares/profile.proxy.middleware.js";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use("/v1/auth", authServiceProxyMiddleware);
 app.use("/v1/post", authMiddleware, postServiceProxyMiddleware);
 app.use("/v1/media", authMiddleware, mediaServiceProxyMiddleware);
 app.use("/v1/search", authMiddleware, searchServiceProxyMiddleware);
+app.use("/v1/profile", authMiddleware, profileServiceProxyMiddleware);
 
 app.use(globalErrorHandler);
 
@@ -33,13 +35,9 @@ app.listen(await essentialCreds.PORT, () => {
   console.log("API Gateway Server Started Running!", essentialCreds.POST_SERVICE_URL);
   console.log("API Gateway Server Started Running!", essentialCreds.MEDIA_SERVICE_URL);
   console.log("API Gateway Server Started Running!", essentialCreds.SEARCH_SERVICE_URL);
+  console.log("API Gateway Server Started Running!", essentialCreds.PROFILE_SERVICE_URL);
 });
 
 process.on("unhandledRejection", (reason, promise) => {
   console.log(`Unhandledrejection - Promise: ${promise} | Reason: ${reason}`);
 });
-
-// API GATEWAY -> /v1/auth/register -> 3000
-// AUTH SERVICE -> /api/auth/register -> 3001
-
-// localhost:3000/v1/auth/register -> localhost:3001/api/auth/register
