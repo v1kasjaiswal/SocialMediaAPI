@@ -37,6 +37,6 @@ export const handlePostDeleted = async (event) => {
         logger.info(`Success: Cleanedup Deleted Post!`);
     }
     catch (err) {
-        logger.error(`Error: Something Went Wrong, Unable to Cleanup Post!`)
+        logger.error(`Error: Something Went Wrong, Unable to Cleanup Post!`+err)
     }
 }

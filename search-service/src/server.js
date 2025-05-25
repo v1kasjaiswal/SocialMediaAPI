@@ -10,9 +10,9 @@ import searchRouter from "./routes/search.route.js";
 import connectRabbitMQ from "./utils/amqp.util.js";
 import { consumeEvent } from "./utils/amqp.util.js";
 import * as searchEventHandlers from "./handlers/search.event.handler.js"
-import connectDB from "./database/db.js";
+// import connectDB from "./database/db.js";
 
-await connectDB();
+// await connectDB();
 
 await connectRabbitMQ();
 await consumeEvent("post.created", searchEventHandlers.handlePostCreated);
