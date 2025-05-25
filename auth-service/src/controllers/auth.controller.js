@@ -404,7 +404,8 @@ export const verifyUserEmail = async (req, res) => {
             userId: doesUserExists._id,
             userName: doesUserExists.userName,
             userRole: doesUserExists.userRole,
-            userHasVerifiedBadge: doesUserExists.userHasVerifiedBadge
+            userHasVerifiedBadge: doesUserExists.userHasVerifiedBadge,
+            userIsDeactivated: doesUserExists.userIsDeactivated
         })
 
         await emailTokenModelHandlers.deleteVerificationToken(doesTokenExists._id)

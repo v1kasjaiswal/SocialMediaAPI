@@ -5,7 +5,7 @@ import essentialCreds from "../validators/creds.validator.js";
 let channel = null
 let amqpConnection = null
 
-const EXCHANGE_NAME = "auth_events"
+const EXCHANGE_NAME = "api_events"
 
 const connectRabbitMQ = async () => {
     try {
@@ -21,6 +21,18 @@ const connectRabbitMQ = async () => {
     catch (err) {
         logger.error(`Error: Something Went Wrong! ${err}`)
     }
+}
+
+export const publishEvent = async (routingKey, payload) => {
+    if (!channel) {
+        await connectRabbitMQ()
+    }
+
+    logger.info(`Payload: ${payload}`)
+
+    channel.publish(EXCHANGE_NAME, routingKey, Buffer.from(JSON.stringify(payload)))
+
+    logger.info(`Event Published Successfully! ${routingKey}`)
 }
 
 export const consumeEvent = async (routingKey, callback) => {

@@ -27,7 +27,7 @@
 
 
 import typesenseClient from "../config/typesense.config.js";
-import postSearchSchema from "../schemas/search.schema.js";
+import postSearchSchema from "../schemas/posts.search.schema.js";
 import logger from "../utils/logger.util.js";
 
 try {
@@ -59,7 +59,7 @@ export const fetchPosts = async (search) => {
         exclude_fields: "userId",
         query_by_weights: "2,1",
         typo_tokens_threshold: 3,
-        per_page: 10
+        per_page: 10   
     })  
 
     return results.hits.map(hit => hit.document)

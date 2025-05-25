@@ -9,14 +9,17 @@ import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 import searchRouter from "./routes/search.route.js";
 import connectRabbitMQ from "./utils/amqp.util.js";
 import { consumeEvent } from "./utils/amqp.util.js";
-import * as searchEventHandlers from "./handlers/search.event.handler.js"
+import * as postSearchEventHandlers from "./handlers/posts.event.handler.js"
+import * as profileSearchEvenHandlers from "./handlers/profiles.event.handler.js"
 // import connectDB from "./database/db.js";
 
 // await connectDB();
 
 await connectRabbitMQ();
-await consumeEvent("post.created", searchEventHandlers.handlePostCreated);
-await consumeEvent("search.cleanup", searchEventHandlers.handlePostDeleted);
+await consumeEvent("post.created", postSearchEventHandlers.handlePostCreated);
+await consumeEvent("search.cleanup", postSearchEventHandlers.handlePostDeleted);
+
+await consumeEvent("profile.search", profileSearchEvenHandlers.handleProfileCreated);
 
 const app = express();
 

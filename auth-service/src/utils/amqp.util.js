@@ -5,7 +5,7 @@ import essenstialCreds from "../validators/creds.validate.js";
 let amqpConnection = null
 let channel = null
 
-const EXCHANGE_NAME = "auth_events"
+const EXCHANGE_NAME = "api_events"
 
 const connectRabbitMQ = async () => {
     try {
