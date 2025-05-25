@@ -23,6 +23,14 @@ const fetchUserProfile = async (req, res) => {
             })
         }
 
+        if (userProfile.userIsDeactivated) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: Requested User Account is Deactivated!"
+            })
+        }
+
         res.status(200).json({
             status: 200,
             success: true,

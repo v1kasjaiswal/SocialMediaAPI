@@ -8,7 +8,8 @@ export const handlePostCreated = async (event) => {
       event.postId,
       event.postDescription,
       event.postHashTags,
-      event.postPrivacy
+      event.postPrivacy,
+      event.userIsDeactivated
     );
 
     if (!savedPostCreated) {

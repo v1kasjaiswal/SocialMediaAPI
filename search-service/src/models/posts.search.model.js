@@ -39,21 +39,22 @@ catch (err) {
 
 logger.info(`Success: Connected to Typesense Server!`)
 
-export const savePostCreated = async (userId, postId, postDescription, postHashTags, postPrivacy) => await typesenseClient.collections("posts").documents().create({
+export const savePostCreated = async (userId, postId, postDescription, postHashTags, postPrivacy, userIsDeactivated) => await typesenseClient.collections("posts").documents().create({
     id: postId,
     userId: userId,
     postId: postId, 
     postDescription: postDescription,
     postHashTags: postHashTags,
     postPrivacy: postPrivacy,
-    createdAt: Date.now()
+    createdAt: Date.now(),
+    userIsDeactivated: userIsDeactivated ? 1 : 0
 })
 
 export const fetchPosts = async (search) => {
     const results = await typesenseClient.collections("posts").documents().search({
         q: search,
         query_by: "postDescription,postHashTags",
-        filter_by: "postPrivacy:=Public",
+        filter_by: "postPrivacy:=Public && userIsDeactivated:=0",
         sort_by: "createdAt:desc",
         prefix: true,
         exclude_fields: "userId",
