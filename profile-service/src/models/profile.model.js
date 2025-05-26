@@ -13,4 +13,14 @@ export const createProfile = async (userId, userName, userRole, userHasVerifiedB
     userIsDeactivated: userIsDeactivated
 })
 
+export const updateProfile = async (profileId, userRealName, userProfilePic, userRole, userBio, userSite, userBDay, userGender) => await profileCollection.findByIdAndUpdate(profileId, {
+    userRealName: userRealName,
+    userProfilePic: userProfilePic,
+    userRole: userRole,
+    userBio: userBio,
+    userSite: userSite,
+    userBDay: userBDay,
+    userGender: userGender
+}, { new: true })
+
 export const fetchProfile = async (userName) => await profileCollection.findOne({ userName: userName.toLowerCase() })

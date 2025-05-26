@@ -5,7 +5,7 @@ const userSchema = new mongoose.Schema({
     userName: { type: String, unique: true, required: true, trim: true, lowercase: true, minlength: 3, maxlength: 15 },
     userEmail: { type: String, unique: true, required: true, trim: true, lowercase: true },
     userPassword: { type: String, required: true, minlength: 8 },
-    userRole: { type: String, required: true, enum: ["Admin", "Private User", "Brand", "Creator"], default: "Private User" },
+    userRole: { type: String, required: true, enum: ["Private User", "Brand", "Creator"], default: "Private User" },
     userEmailIsVerified: { type: Boolean, default: false },
     userHasVerifiedBadge: { type: Boolean, default: false },
     userIsDeactivated: { type: Boolean, default: false },

@@ -9,9 +9,9 @@
 // resendVerificationEmail
 
 import logger from "../utils/logger.util.js"
-import validateAuthSchema from "../validators/auth.register.schema.validate.js"
+import validateAuthSchema from "../validators/auth.register.schema.validator.js"
 import * as authModelHandlers from "../models/user.auth.model.js"
-import validateSignInSchema from "../validators/auth.signin.schema.validate.js"
+import validateSignInSchema from "../validators/auth.signin.schema.validator.js"
 import { generateJWTToken, generateRefreshToken } from "../utils/jwt.util.js"
 import * as tokenModelHandlers from "../models/auth.token.model.js"
 import * as emailTokenModelHandlers from "../models/email.token.model.js"

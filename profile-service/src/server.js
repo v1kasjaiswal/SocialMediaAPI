@@ -19,6 +19,7 @@ await consumeEvent("profile.create", createNewProfile);
 
 const app = express();
 
+app.use(express.json())
 app.use(helmet())
 app.use(cors())
 
