@@ -51,7 +51,6 @@ export const registerNewUser = async (req, res) => {
             userPassword: userPassword,
             userRole: userRole,
             userEmailIsVerified: false,
-            userHasVerifiedBadge: false,
             userIsDeleted: false
         })
 
@@ -153,7 +152,6 @@ export const signInUser = async (req, res) => {
             userName: doesUserExists.userName,
             userEmail: doesUserExists.userEmail,
             userRole: doesUserExists.userRole,
-            userEmailIsVerified: doesUserExists.userEmailIsVerified,
             userHasVerifiedBadge: doesUserExists.userHasVerifiedBadge
         }, "15m");
 
@@ -238,7 +236,6 @@ export const authRefreshToken = async (req, res) => {
             userName: tokenUser.userName,
             userEmail: tokenUser.userEmail,
             userRole: tokenUser.userRole,
-            userEmailIsVerified: tokenUser.userEmailIsVerified,
             userHasVerifiedBadge: tokenUser.userHasVerifiedBadge
         }, "15m")
 
@@ -403,8 +400,8 @@ export const verifyUserEmail = async (req, res) => {
         await publishEvent("profile.create", {
             userId: doesUserExists._id,
             userName: doesUserExists.userName,
+            userEmail: doesUserExists.userEmail,
             userRole: doesUserExists.userRole,
-            userHasVerifiedBadge: doesUserExists.userHasVerifiedBadge,
             userIsDeactivated: doesUserExists.userIsDeactivated
         })
 

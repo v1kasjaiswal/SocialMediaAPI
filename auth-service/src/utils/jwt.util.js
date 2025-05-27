@@ -1,5 +1,5 @@
 import jsonwebtoken from "jsonwebtoken";
-import essenstialCreds from "../validators/creds.validate.js";
+import essenstialCreds from "../validators/creds.validator.js";
 import crypto from "crypto";
 
 export const generateJWTToken = (payloadData, expiresIn) =>

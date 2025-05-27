@@ -9,6 +9,7 @@ export const handleProfileCreated = async (event) => {
             event.userId,
             event.userName,
             event.userRealName,
+            event.userEmail,
             event.userProfilePic,
             event.userRole,
             event.userHasVerifiedBadge === false ? 0 : 1,

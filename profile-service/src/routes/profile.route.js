@@ -12,4 +12,6 @@ profileRouter.get("/u/:userName", profileController.fetchUserProfile);
 
 profileRouter.patch("/u/:userName", profileController.updateUserProfile);
 
+profileRouter.delete("/u/:userName", profileController.requestDeactivateUserProfile);
+
 export default profileRouter;

@@ -1,0 +1,91 @@
+<mjml>
+  <mj-head>
+    <mj-font
+      name="Inter"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    />
+    <mj-attributes>
+      <mj-all font-family="Inter, sans-serif" />
+      <mj-text font-size="16px" color="#333" line-height="1.6" />
+      <mj-button
+        font-size="16px"
+        font-weight="600"
+        border-radius="6px"
+        padding="16px 32px"
+      />
+    </mj-attributes>
+  </mj-head>
+
+  <mj-body background-color="#f8f9fa">
+
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text font-size="24px" font-weight="700" color="#111" align="center">
+          Goodbye from 
+          <span
+            style="
+              background-color: #e25c4a;
+              color: white;
+              padding: 5px 10px;
+              border-radius: 4px;
+            "
+          >
+            Socialmedia API
+          </span>
+          💔
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" border-radius="12px" padding="30px 20px">
+      <mj-column>
+        <mj-text font-size="18px" font-weight="500" color="#111">
+          Hey <strong>{{userRealName}}</strong>,
+        </mj-text>
+
+        <mj-text>
+          We’ve received a request to deactivate your account on <strong>Socialmedia API</strong>.
+        </mj-text>
+
+        <mj-text>
+          It’s always <strong>hard to say goodbye</strong> to someone from our community.
+          You’ve been a <strong>truly valuable part</strong> of our journey, and we’re
+          genuinely <strong>thankful</strong> for the time you shared with us, <strong>{{userName}}</strong>.
+        </mj-text>
+
+        <mj-text>
+          If you're certain about leaving, please go ahead and confirm by clicking the button below:
+        </mj-text>
+
+        <mj-button
+          background-color="#e25c4a"
+          color="#ffffff"
+          href="{{profileDeactivationLink}}"
+          align="center"
+          padding-top="10px"
+        >
+          Deactivate My Account
+        </mj-button>
+
+        <mj-text padding-top="20px" align="center">
+          This link is valid for the next 10 minutes.
+          <br />
+          We hope this isn’t a final farewell — if you ever decide to return,
+          we’ll be <strong>right here</strong>, ready to welcome you back with
+          <strong>open arms</strong>.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text align="center" font-size="14px" color="#999">
+          © 2025 Socialmedia API. All rights reserved.
+        </mj-text>
+        <mj-text align="center" font-size="14px" color="#ccc">
+          Made with ❤️ for modern social connections.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

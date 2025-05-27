@@ -4,7 +4,7 @@ import globalErrorHandler from "./middlewares/error.middleware.js";
 import helmet from "helmet";
 import cors from "cors";
 import authRouter from "./routes/auth.routes.js";
-import essenstialCreds from "./validators/creds.validate.js";
+import essenstialCreds from "./validators/creds.validator.js";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import logger from "./utils/logger.util.js";
 import redisRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";

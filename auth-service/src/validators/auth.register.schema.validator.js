@@ -9,7 +9,6 @@ const validateAuthSchema = (authData) => {
         userPassword: Joi.string().min(8).required(),
         userRole: Joi.string().required().default("Private User").valid(...userSchema.path("userRole").enumValues),
         userEmailIsVerified: Joi.boolean().default(false),
-        userHasVerifiedBadge: Joi.boolean().default(false),
         userIsDeleted: Joi.boolean().default(false)
     })
 

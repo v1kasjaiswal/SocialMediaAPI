@@ -1,7 +1,7 @@
 import { Redis } from "ioredis";
 import { RateLimiterRedis } from "rate-limiter-flexible";
 import logger from "../utils/logger.util.js";
-import essenstialCreds from "../validators/creds.validate.js";
+import essenstialCreds from "../validators/creds.validator.js";
 
 const redisClient = new Redis(essenstialCreds.REDIS_URI );
 

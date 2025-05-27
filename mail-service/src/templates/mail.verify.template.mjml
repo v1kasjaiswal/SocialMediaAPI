@@ -15,6 +15,7 @@
       />
     </mj-attributes>
   </mj-head>
+
   <mj-body background-color="#f8f9fa">
     <!-- Header -->
     <mj-section padding="20px 0">
@@ -48,9 +49,9 @@
         </mj-text>
 
         <mj-text>
-          Thanks for signing up for <strong>Socialmedia API</strong>! To
-          complete your registration, please use the OTP below to verify your
-          email address.
+          Thanks for signing up for <strong>Socialmedia API</strong>! 
+          We're excited to have you on board. To complete your registration, 
+          please use the OTP below to verify your email address.
         </mj-text>
 
         <!-- Button -->
@@ -65,8 +66,13 @@
         </mj-button>
 
         <mj-text padding-top="20px" align="center">
-          This link is valid for the next 10 minutes. If you didn’t request
-          this, please ignore this email.
+          This link is valid for the next <strong>10 minutes</strong>. 
+          If you didn’t request this, no worries — you can safely ignore this email.
+        </mj-text>
+
+        <mj-text padding-top="10px" align="center">
+          We’re glad you’re here and can’t wait for you to start exploring. 
+          Let’s build something awesome together! 🚀
         </mj-text>
       </mj-column>
     </mj-section>

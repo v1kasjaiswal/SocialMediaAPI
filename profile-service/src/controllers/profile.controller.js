@@ -1,4 +1,5 @@
 import * as profileModelHandlers from "../models/profile.model.js";
+import { publishEvent } from "../utils/amqp.util.js";
 import logger from "../utils/logger.util.js";
 import validateProfileSchema from "../validators/profile.validator.js";
 
@@ -128,6 +129,60 @@ export const updateUserProfile = async (req, res) => {
             status: 500,
             success: false,
             message: "Error: Internal Server Error!"+err
+        })
+    }
+}
+
+export const requestDeactivateUserProfile = async (req, res) => {
+    try {
+        const userName = req.params.userName;
+
+        if (!userName) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Username Field is Mandatory!"
+            })
+        }
+
+        const userProfile = await profileModelHandlers.fetchProfile(userName);
+
+        if (!userProfile) {
+            return res.status(400).json({
+                status: 400,
+                succes: false,
+                message: "Error: Invalid Username, Requested User Profile Not Found!"
+            })
+        }
+
+        if (userProfile.userId.toString() !== req.userId) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: Only The Owner Of The Account Have Permission To Deactivate It!"
+            })
+        }
+
+        await publishEvent("deactivate.profile", { 
+            userId: userProfile._id,
+            userName: userProfile.userName,
+            userRealName: userProfile.userRealName,
+            userEmail: userProfile.userEmail,
+         })
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "Success: Deactivation Link Sent to Your Email Successfully!"
+        })
+    }
+    catch (err) {
+        logger.error("Error: Internal Server Error!"+err)
+
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error"+err
         })
     }
 }

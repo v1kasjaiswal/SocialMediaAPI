@@ -7,11 +7,12 @@ import globalErrorHandler from "./middlewares/error.middleware.js";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import redisRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 import connectRabbitMQ, { consumeEvent } from "./utils/amqp.util.js";
-import sendMailHandler from "./handlers/mail.event.handler.js";
+import * as sendMailHandler from "./handlers/mail.event.handler.js";
 
 await connectRabbitMQ();
 
-await consumeEvent("mail.verify", sendMailHandler)
+await consumeEvent("mail.verify", sendMailHandler.sendMailVerifyHandler)
+await consumeEvent("deactivate.profile", sendMailHandler.sendMailDeactivationHandler);
 
 const app = express()
 
