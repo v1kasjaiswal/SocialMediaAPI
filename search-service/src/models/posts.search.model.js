@@ -68,6 +68,4 @@ export const fetchPosts = async (search) => {
 
 export const removePostDeleted = async (postId) => await typesenseClient.collections("posts").documents(postId).delete()
 
-export const updatePostActivation = async (userId, activate) => await typesenseClient.collections("posts").documents(userId).update({
-     userIsDeactivated: activate 
-})
+export const updatePostActivation = async (userId, activate) => await typesenseClient.collections("posts").documents()

@@ -72,6 +72,14 @@ export const updateUserProfile = async (req, res) => {
                 message: "Error: Invalid Username, Requested User Profile Not Found!"
             })
         }
+
+        if (userProfile.userId.toString() !== req.userId) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: Only Owner Of The Account is Authorised to Update Profile!"
+            })
+        }
        
         if (!req.body) {
             return res.status(300).json({
@@ -162,19 +170,19 @@ export const requestDeactivateUserProfile = async (req, res) => {
             })
         }
 
-        if (userProfile.userIsDeactivated) {
-            return res.status(300).json({
-                status: 300,
-                success: false,
-                message: "Error: User Profile is Already Deactivated!"
-            })
-        }
-
         if (userProfile.userId.toString() !== req.userId) {
             return res.status(300).json({
                 status: 300,
                 success: false,
                 message: "Error: Only The Owner Of The Account Have Permission To Deactivate It!"
+            })
+        }
+
+        if (userProfile.userIsDeactivated) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: User Profile is Already Deactivated!"
             })
         }
 

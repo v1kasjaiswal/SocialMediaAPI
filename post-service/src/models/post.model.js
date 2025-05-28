@@ -22,4 +22,4 @@ export const deletePostById = async (postId) => await  postCollection.findByIdAn
 
 export const fetchPostsCount = async () => await postCollection.countDocuments();
 
-export const updatePostVisibility = async (userId, activate) => postCollection.findByIdAndUpdate(userId, { userIsDeactivated: activate }); 
+export const updatePostVisibility = async (userId, activate) => postCollection.updateMany({ userId: userId }, { userIsDeactivated: activate }); 

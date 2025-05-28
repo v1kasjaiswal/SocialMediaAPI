@@ -149,6 +149,16 @@ export const signInUser = async (req, res) => {
                 userId: doesUserExists._id.toString()
             }, "10m")
 
+            const guardianToken = await guardianTokenModelHandlers.saveGuardianTokenForVerification(doesUserExists._id, accountReactivationToken, new Date(Date.now() + 10 * 60 * 1000));
+
+            if (!guardianToken) {
+                return res.status(500).json({
+                    status: 500,
+                    success: false,
+                    message: "Error: Something Went Wrong, While Saving Token!"
+                })
+            }
+
             await publishEvent("mail.reactivate", {
                 userName: doesUserExists.userName,
                 userEmail: doesUserExists.userEmail,

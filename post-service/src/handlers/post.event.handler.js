@@ -6,6 +6,8 @@ export const handleProfilePostDeactivated = async (event) => {
     try {
         logger.info("Initliazing Profile's Post Deactivation!")
 
+        logger.info(event.userId);
+
         const deactivatedPosts = await postModelHandlers.updatePostVisibility(event.userId, true);
 
         if (!deactivatedPosts) {
@@ -17,7 +19,7 @@ export const handleProfilePostDeactivated = async (event) => {
             userId: event.userId
         })
 
-        logger.info("Profiles Post Ractivated Successfully!");
+        logger.info("Profiles Post Deactivated Successfully!");
     }
     catch (err) {
         logger.error("Error: Something Went Wrong"+err)
