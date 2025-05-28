@@ -18,7 +18,11 @@ authRouter.get("/all", authControllers.getAllUsers);
 
 authRouter.get("/verify-mail", authControllers.verifyUserEmail)
 
-authRouter.get("/resend-mail", authControllers.resendVerificationEmail)
+authRouter.get("/resend-mail", authControllers.resendVerificationEmail);
+
+authRouter.get("/deactivate-account", authControllers.deactivateAccount);
+
+authRouter.get("/reactivate-account", authControllers.reactivateAccount);
 
 authRouter.use((req, res) => {
     res.status(404).json({

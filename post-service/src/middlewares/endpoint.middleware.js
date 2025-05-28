@@ -8,7 +8,7 @@ const redisClient = new Redis(essenstialCreds.REDIS_URI);
 
 const endpointRateLimiter = rateLimit({
     windowMs: 1 * 60 * 1000,
-    limit: 10,
+    limit: 100,
     standardHeaders: true,
     legacyHeaders: false,
     statusCode: 429,

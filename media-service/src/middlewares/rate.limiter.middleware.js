@@ -8,7 +8,7 @@ const redisClient = new Redis(essentialCreds.REDIS_URI);
 const rateLimiterOptions = new RateLimiterRedis({
   storeClient: redisClient,
   keyPrefix: "apilimiter",
-  points: 50,
+  points: 100,
   duration: 1 * 60 * 1000,
   blockDuration: 1,
 });

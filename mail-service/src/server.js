@@ -12,7 +12,13 @@ import * as sendMailHandler from "./handlers/mail.event.handler.js";
 await connectRabbitMQ();
 
 await consumeEvent("mail.verify", sendMailHandler.sendMailVerifyHandler)
-await consumeEvent("deactivate.profile", sendMailHandler.sendMailDeactivationHandler);
+await consumeEvent("mail.verified", sendMailHandler.sendMailVerifiedHandler);
+
+await consumeEvent("mail.deactivate", sendMailHandler.sendMailDeactivationHandler);
+await consumeEvent("mail.deactivated", sendMailHandler.sendMailDeactivatedHandler);
+
+await consumeEvent("mail.reactivate", sendMailHandler.sendMailReactivationHandler)
+await consumeEvent("mail.reactivated", sendMailHandler.sendMailReactivatedHandler);
 
 const app = express()
 

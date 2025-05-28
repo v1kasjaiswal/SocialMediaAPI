@@ -10,12 +10,14 @@ import loggerMiddleware from "./middlewares/logger.middleware.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 import profileRouter from "./routes/profile.route.js";
 import connectRabbitMQ, { consumeEvent } from "./utils/amqp.util.js";
-import createNewProfile from "./handlers/profile.handler.js";
+import * as profileEventHandlers from "./handlers/profile.handler.js";
 
 await connectDB();
 await connectRabbitMQ();
 
-await consumeEvent("profile.create", createNewProfile);
+await consumeEvent("profile.create", profileEventHandlers.createNewProfile);
+await consumeEvent("profile.deactivated", profileEventHandlers.deactivateProfile);
+await consumeEvent("profile.reactivated", profileEventHandlers.reactivateProfile);
 
 const app = express();
 

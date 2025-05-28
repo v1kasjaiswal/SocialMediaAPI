@@ -23,7 +23,7 @@ const connectRabbitMQ = async () => {
     }
 }
 
-export const publishEvent = async (routingKey, payload) => {
+export const publishEvent = async (routingKey, payload) => {    
     if (!channel) {
         await connectRabbitMQ()
     }

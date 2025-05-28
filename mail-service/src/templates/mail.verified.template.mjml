@@ -1,0 +1,86 @@
+<mjml>
+  <mj-head>
+    <mj-font
+      name="Inter"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    />
+    <mj-attributes>
+      <mj-all font-family="Inter, sans-serif" />
+      <mj-text font-size="16px" color="#333" line-height="1.6" />
+      <mj-button
+        font-size="16px"
+        font-weight="600"
+        border-radius="6px"
+        padding="16px 32px"
+      />
+    </mj-attributes>
+  </mj-head>
+
+  <mj-body background-color="#f8f9fa">
+
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text font-size="24px" font-weight="700" color="#111" align="center">
+          Welcome, Have Fun at 
+          <span
+            style="
+              background-color: #4a90e2;
+              color: white;
+              padding: 5px 10px;
+              border-radius: 4px;
+            "
+          >
+            Socialmedia API
+          </span>
+          🎉
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+
+    <mj-section
+      background-color="#ffffff"
+      border-radius="12px"
+      padding="30px 20px"
+    >
+      <mj-column>
+        <mj-text font-size="18px" font-weight="600" color="#111">
+          Welcome aboard!
+        </mj-text>
+
+        <mj-text>
+          Your email <strong>{{userEmail}}</strong> has been successfully verified. 
+          You're all set to explore everything <strong>Socialmedia API</strong> has to offer.
+        </mj-text>
+
+      <mj-image
+        src="https://images.pexels.com/photos/19141948/pexels-photo-19141948/free-photo-of-people-sitting-on-pier-at-sunset.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+        alt="Welcome illustration"
+        width="600px"
+        align="center"
+        padding-top="10px"
+        border-radius="35px"
+      />
+
+        <mj-text padding-top="10px">
+          We're thrilled to have you join our community. 
+          Go ahead, follow friends, share moments, and maybe drop a meme or two. 
+          Have fun, explore, and just be yourself — that’s what we’re all about! 💬✨
+        </mj-text>
+
+      </mj-column>
+    </mj-section>
+
+
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text align="center" font-size="14px" color="#999">
+          © 2025 Socialmedia API. All rights reserved.
+        </mj-text>
+        <mj-text align="center" font-size="14px" color="#ccc">
+          Made with ❤️ for modern social connections.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

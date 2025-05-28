@@ -8,10 +8,16 @@ import essenstialCreds from "./validators/creds.validator.js";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import logger from "./utils/logger.util.js";
 import redisRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
+import connectRabbitMQ, { consumeEvent } from "./utils/amqp.util.js";
+import handleAccountDeactivationRequest from "./handlers/auth.event.handler.js";
+
 // import corsConfig from "./configs/cors.config.js";
 
 //* Connecting Auth Microservice DB
 await connectDB();
+await connectRabbitMQ();
+
+await consumeEvent("account.deactivate", handleAccountDeactivationRequest);
 
 const app = express();
 

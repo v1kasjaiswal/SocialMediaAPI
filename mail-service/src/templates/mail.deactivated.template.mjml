@@ -1,0 +1,76 @@
+<mjml>
+  <mj-head>
+    <mj-font
+      name="Inter"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    />
+    <mj-attributes>
+      <mj-all font-family="Inter, sans-serif" />
+      <mj-text font-size="16px" color="#333" line-height="1.6" />
+    </mj-attributes>
+  </mj-head>
+
+  <mj-body background-color="#f8f9fa">
+    <!-- Header -->
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text font-size="24px" font-weight="700" color="#111" align="center">
+          A pause, with love from
+          <span
+            style="
+              background-color: #e25c4a;
+              color: white;
+              padding: 5px 10px;
+              border-radius: 4px;
+            "
+          >
+            Socialmedia API
+          </span>
+          💔
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Card Container -->
+    <mj-section background-color="#ffffff" border-radius="12px" padding="30px 20px">
+      <mj-column>
+        <mj-text font-size="18px" font-weight="600" color="#111">
+          Hi {{userName}},
+        </mj-text>
+
+        <mj-text>
+          We’ve processed your request to deactivate your account on <strong>Socialmedia API</strong>.
+        </mj-text>
+
+        <mj-text>
+          We want you to know that your presence meant a lot. You brought your own unique energy, and for that, we're genuinely grateful.
+        </mj-text>
+
+        <mj-image
+          src="https://images.pexels.com/photos/5313403/pexels-photo-5313403.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+          alt="Goodbye illustration"
+          width="600px"
+          align="center"
+          padding-top="10px"
+          border-radius="35px"
+        />
+
+        <mj-text padding-top="10px">
+          While your journey here pauses, know that the door is always open if you ever wish to return. Until then, take care and keep being awesome. 🌍💫
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Footer -->
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text align="center" font-size="14px" color="#999">
+          © 2025 Socialmedia API. All rights reserved.
+        </mj-text>
+        <mj-text align="center" font-size="14px" color="#ccc">
+          Still made with ❤️ for you, wherever you go.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

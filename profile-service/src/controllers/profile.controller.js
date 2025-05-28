@@ -115,6 +115,13 @@ export const updateUserProfile = async (req, res) => {
             })
         }
 
+        await publishEvent("profile.search.update", {
+            userId: updatedUserProfile.userId,
+            userRealName: updatedUserProfile.userRealName,
+            userProfilePic: updatedUserProfile.userProfilePic,
+            userRole: updatedUserProfile.userRole,
+        })
+
         res.status(200).json({
             status: 200,
             success: true,
@@ -155,6 +162,14 @@ export const requestDeactivateUserProfile = async (req, res) => {
             })
         }
 
+        if (userProfile.userIsDeactivated) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: User Profile is Already Deactivated!"
+            })
+        }
+
         if (userProfile.userId.toString() !== req.userId) {
             return res.status(300).json({
                 status: 300,
@@ -163,11 +178,8 @@ export const requestDeactivateUserProfile = async (req, res) => {
             })
         }
 
-        await publishEvent("deactivate.profile", { 
-            userId: userProfile._id,
-            userName: userProfile.userName,
-            userRealName: userProfile.userRealName,
-            userEmail: userProfile.userEmail,
+        await publishEvent("account.deactivate", { 
+            userId: userProfile.userId
          })
 
         res.status(200).json({

@@ -8,7 +8,7 @@ const redisClient = new Redis(essentialCreds.REDIS_URI);
 
 const apiEndpointLimiter = rateLimit({
     windowMs: 1 * 60 * 1000,
-    limit: 100,
+    limit: 500,
     standardHeaders: true,
     legacyHeaders: false,
     handler: (req, res) => {

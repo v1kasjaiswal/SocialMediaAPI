@@ -61,7 +61,8 @@ export const createPost = async (req, res) => {
       postId: newPost._id,
       postDescription: newPost.postDescription,
       postHashTags: newPost.postHashTags,
-      postPrivacy: newPost.postPrivacy
+      postPrivacy: newPost.postPrivacy,
+      userIsDeactivated: newPost.userIsDeactivate
     })
 
     res.status(201).json({
@@ -242,7 +243,7 @@ export const deletePostById = async (req, res) => {
       })
     }
 
-    await publishEvent("search.cleanup", {
+    await publishEvent("post.deleted", {
       postId: postId
     })
 

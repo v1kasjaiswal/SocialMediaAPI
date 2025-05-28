@@ -1,0 +1,63 @@
+<mjml>
+  <mj-head>
+    <mj-font
+      name="Inter"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    />
+    <mj-attributes>
+      <mj-all font-family="Inter, sans-serif" />
+      <mj-text font-size="16px" color="#333" line-height="1.6" />
+    </mj-attributes>
+  </mj-head>
+
+  <mj-body background-color="#f8f9fa">
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text font-size="24px" font-weight="700" color="#111" align="center">
+          Welcome Back to 
+          <span
+            style="background-color: #4a90e2; color: white; padding: 5px 10px; border-radius: 4px;"
+          >
+            Socialmedia API
+          </span> 🙌
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#ffffff" border-radius="12px" padding="30px 20px">
+      <mj-column>
+        <mj-text font-size="18px" font-weight="600" color="#111">
+          We’re so happy to see you again, {{userName}}!
+        </mj-text>
+
+        <mj-text>
+          Your account is now active again, and everything’s just the way you left it. Dive back into the app, catch up with your people, and keep sharing your world.
+        </mj-text>
+        
+        <mj-image
+          src="https://images.pexels.com/photos/1624565/pexels-photo-1624565.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
+          alt="Happy community"
+          width="600px"
+          align="center"
+          padding-top="20px"
+          border-radius="30px"
+        />
+
+        <mj-text padding-top="20px">
+          You’ve always been a part of our story, and having you back means the world to us. Whether it’s one post or a thousand laughs, every moment you create here adds more magic to our community. Let’s make the next chapter even better — together. 💙
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="20px 0">
+      <mj-column>
+        <mj-text align="center" font-size="14px" color="#999">
+          © 2025 Socialmedia API. All rights reserved.
+        </mj-text>
+        <mj-text align="center" font-size="14px" color="#ccc">
+          Made with ❤️ for modern social connections.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

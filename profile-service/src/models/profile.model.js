@@ -5,11 +5,10 @@ const profileDB = mongoose.connection.useDb("ProfileDB")
 
 const profileCollection = profileDB.model("profile", profileSchema);
 
-export const createProfile = async (userId, userName, userEmail, userRole, userIsDeactivated) => await profileCollection.create({
+export const createProfile = async (userId, userName, userEmail, userIsDeactivated) => await profileCollection.create({
     userId: userId,
     userName: userName,
     userEmail: userEmail,
-    userRole: userRole,
     userIsDeactivated: userIsDeactivated
 })
 
@@ -24,3 +23,7 @@ export const updateProfile = async (profileId, userRealName, userProfilePic, use
 }, { new: true })
 
 export const fetchProfile = async (userName) => await profileCollection.findOne({ userName: userName.toLowerCase() })
+
+export const updateIsDeactivateProfile = async (userId, activate) => await profileCollection.findOneAndUpdate({ userId: userId }, {
+    userIsDeactivated: activate
+}, { new: true })

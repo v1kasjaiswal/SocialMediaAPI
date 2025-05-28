@@ -13,4 +13,8 @@ export const fetchAllUsers = async () => await authCollection.find()
 
 export const updateIsEmailVerified = async (userId) => await authCollection.findOneAndUpdate({ _id: userId }, {
     userEmailIsVerified: true
-})
+}, { new: true })
+
+export const updateIsDeactivated = async (userId, activate) => await authCollection.findByIdAndUpdate(userId, {
+    userIsDeactivated: activate
+}, { new: true })

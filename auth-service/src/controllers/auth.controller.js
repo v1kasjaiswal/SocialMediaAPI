@@ -14,7 +14,7 @@ import * as authModelHandlers from "../models/user.auth.model.js"
 import validateSignInSchema from "../validators/auth.signin.schema.validator.js"
 import { generateJWTToken, generateRefreshToken } from "../utils/jwt.util.js"
 import * as tokenModelHandlers from "../models/auth.token.model.js"
-import * as emailTokenModelHandlers from "../models/email.token.model.js"
+import * as guardianTokenModelHandlers from "../models/guardian.token.model.js"
 import { publishEvent } from "../utils/amqp.util.js"
 
 export const registerNewUser = async (req, res) => {
@@ -49,9 +49,8 @@ export const registerNewUser = async (req, res) => {
             userName: userName,
             userEmail: userEmail,
             userPassword: userPassword,
-            userRole: userRole,
             userEmailIsVerified: false,
-            userIsDeleted: false
+            userIsDeactivated: false
         })
 
         const registeredUser = await newUser.save()
@@ -60,7 +59,7 @@ export const registerNewUser = async (req, res) => {
         const userEmailToken = generateJWTToken({ userId: registeredUser._id }, "10m")
 
         const userEmailTokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-        const savedEmailToken = await emailTokenModelHandlers.saveEmailTokenForVerification(registeredUser._id, userEmailToken, userEmailTokenExpiresAt)
+        const savedEmailToken = await guardianTokenModelHandlers.saveGuardianTokenForVerification(registeredUser._id, userEmailToken, userEmailTokenExpiresAt)
 
         if (!savedEmailToken) {
             logger.warn("Error: Registration - Auth Service - Verify Email Token Failed")
@@ -144,6 +143,24 @@ export const signInUser = async (req, res) => {
                 message: "Error: User Email Verification Pending!"
             })
         }
+
+        if (doesUserExists.userIsDeactivated) {
+            const accountReactivationToken = generateJWTToken({
+                userId: doesUserExists._id.toString()
+            }, "10m")
+
+            await publishEvent("mail.reactivate", {
+                userName: doesUserExists.userName,
+                userEmail: doesUserExists.userEmail,
+                accountReactivationToken: accountReactivationToken
+            })
+
+            return res.status(200).json({
+                status: 200,
+                success: true,
+                message: "Success: Profile Reactivation Link Sent To Your Email!"
+            })
+        }
         
         const { refreshToken, expiresAt } = generateRefreshToken()
 
@@ -151,8 +168,6 @@ export const signInUser = async (req, res) => {
             userId: doesUserExists.id,
             userName: doesUserExists.userName,
             userEmail: doesUserExists.userEmail,
-            userRole: doesUserExists.userRole,
-            userHasVerifiedBadge: doesUserExists.userHasVerifiedBadge
         }, "15m");
 
         logger.info(doesUserExists.id,refreshToken, expiresAt)
@@ -217,7 +232,7 @@ export const authRefreshToken = async (req, res) => {
             })
         }
 
-        const tokenUser = await authModelHandlers.fetchUserById(storedAuthToken.authuser)
+        const tokenUser = await authModelHandlers.fetchUserById(storedAuthToken.authuser);
 
         if (!tokenUser) {
             logger.warn("Requested User Not Found")
@@ -235,8 +250,6 @@ export const authRefreshToken = async (req, res) => {
             userId: tokenUser.id,
             userName: tokenUser.userName,
             userEmail: tokenUser.userEmail,
-            userRole: tokenUser.userRole,
-            userHasVerifiedBadge: tokenUser.userHasVerifiedBadge
         }, "15m")
 
 
@@ -359,7 +372,7 @@ export const verifyUserEmail = async (req, res) => {
             })
         }
 
-        const doesTokenExists = await emailTokenModelHandlers.fetchRequestedVerificationToken(token)
+        const doesTokenExists = await guardianTokenModelHandlers.fetchRequestedGuardianToken(token)
 
         if (!doesTokenExists) {
             return res.status(409).json({
@@ -369,7 +382,7 @@ export const verifyUserEmail = async (req, res) => {
             })
         }
 
-        const doesUserExists = await authModelHandlers.fetchUserById(doesTokenExists.authuser)
+        const doesUserExists = await authModelHandlers.fetchUserById(doesTokenExists.userId)
 
         if (!doesUserExists) {
             return res.status(400).json({
@@ -387,7 +400,7 @@ export const verifyUserEmail = async (req, res) => {
             })
         }
 
-        const isVerificationUpdated = await authModelHandlers.updateIsEmailVerified(doesTokenExists.authuser)
+        const isVerificationUpdated = await authModelHandlers.updateIsEmailVerified(doesTokenExists.userId)
 
         if (!isVerificationUpdated) {
             return res.status(500).json({
@@ -397,15 +410,19 @@ export const verifyUserEmail = async (req, res) => {
             })
         }
 
+        await publishEvent("mail.verified", {
+            userId: isVerificationUpdated._id.toString(),
+            userEmail: isVerificationUpdated.userEmail
+        })
+
         await publishEvent("profile.create", {
             userId: doesUserExists._id,
             userName: doesUserExists.userName,
             userEmail: doesUserExists.userEmail,
-            userRole: doesUserExists.userRole,
             userIsDeactivated: doesUserExists.userIsDeactivated
         })
 
-        await emailTokenModelHandlers.deleteVerificationToken(doesTokenExists._id)
+        await guardianTokenModelHandlers.deleteGuardianToken(doesTokenExists._id)
 
         res.status(200).json({
             status: 200,
@@ -449,7 +466,7 @@ export const resendVerificationEmail = async (req, res) => {
         const userEmailToken = generateJWTToken({ userId: isUserRegistered._id }, "10m")
 
         const userEmailTokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-        const savedEmailToken = await emailTokenModelHandlers.saveEmailTokenForVerification(isUserRegistered._id, userEmailToken, userEmailTokenExpiresAt)
+        const savedEmailToken = await guardianTokenModelHandlers.saveGuardianTokenForVerification(isUserRegistered._id, userEmailToken, userEmailTokenExpiresAt)
 
         if (!savedEmailToken) {
             logger.warn("Error: Registration - Auth Service - Verify Email Token Failed")
@@ -475,6 +492,124 @@ export const resendVerificationEmail = async (req, res) => {
         })
     }
     catch (err) {
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error!"+err
+        })
+    }
+}
+
+export const deactivateAccount = async (req, res) => {
+    try {
+        const token = req.query.token;
+
+        if (!token) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Token Field is Mandatory!"
+            })
+        }
+
+        const guardianToken = await guardianTokenModelHandlers.fetchRequestedGuardianToken(token);
+
+        if (!guardianToken) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Invalid or Expired Deactivation Link!"
+            })
+        }
+
+        const deactivatedAccount = await authModelHandlers.updateIsDeactivated(guardianToken.userId, true);
+
+        if (!deactivatedAccount) { 
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Something Went Wrong, While Deactivating Account!"
+            })
+        }
+
+        await guardianTokenModelHandlers.deleteGuardianToken(guardianToken._id);
+
+        await publishEvent("profile.deactivated",  {
+            userId: deactivatedAccount._id.toString()
+        })
+
+        await publishEvent("mail.deactivated", {
+            userName: deactivatedAccount.userName,
+            userEmail: deactivatedAccount.userEmail
+        })
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "Success: User Account Deactivated Successfully!"
+        })
+    }
+    catch (err) {
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error!"+err
+        })
+    }
+}
+
+export const reactivateAccount = async (req, res) => {
+    try {
+        const token = req.query.token;
+
+        if (!token) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: UserId is Mandatory For Reactivating Account!"
+            })
+        }
+
+        const accountToBeReactivated = await guardianTokenModelHandlers.fetchRequestedGuardianToken(token)
+
+        if (!accountToBeReactivated) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: Invalid or Expired Profile Reactivation Link!"
+            })
+        }
+
+        const reactivatedAccount = await authModelHandlers.updateIsDeactivated(accountToBeReactivated.userId, false);
+
+        if (!reactivatedAccount) {
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Something Went Wrong, While Account Activation!"
+            })
+        }
+
+        await guardianTokenModelHandlers.deleteGuardianToken(accountToBeReactivated._id);
+
+        await publishEvent("mail.reactivated", {
+            userName: reactivatedAccount.userName,
+            userEmail: reactivatedAccount.userEmail
+        })
+
+        await publishEvent("profile.reactivated", {
+            userId: reactivatedAccount._id.toString()
+        })
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "Success: User Account Reactivated Succssfully!"
+        })
+    }
+    catch (err) {
+        logger.error("Error: Internal Server Error!"+err)
+
         res.status(500).json({
             status: 500,
             success: false,

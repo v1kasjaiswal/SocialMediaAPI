@@ -11,15 +11,23 @@ catch (err) {
 
 logger.info("Success: Connected to Typesense Server!")
 
-export const saveProfileCreated = async (userId, userName, userRealName, userProfilePic, userRole, userHasVerifiedBadge, userIsDeactivated) => await typesenseClient.collections("profiles").documents().create({
+export const saveProfileCreated = async (userId, userName, userRealName, userEmail, userProfilePic, userRole, userHasVerifiedBadge, userIsDeactivated) => await typesenseClient.collections("profiles").documents().create({
     id: userId,
     userId: userId,
     userName: userName,
     userRealName: userRealName, 
+    userEmail: userEmail,
     userProfilePic: userProfilePic,
     userRole, userRole, 
     userHasVerifiedBadge: userHasVerifiedBadge,
     userIsDeactivated: userIsDeactivated
+})
+
+export const saveProfileUpdated = async (userId, userRealName, userProfilePic, userRole) => await typesenseClient.collections("profiles").documents().update({
+    id: userId,
+    userRealName: userRealName,
+    userProfilePic: userProfilePic,
+    userRole: userRole
 })
 
 export const fetchProfiles = async (search) => {
@@ -36,3 +44,8 @@ export const fetchProfiles = async (search) => {
 
     return results.hits.map(hit => hit.document)
 }
+
+export const updateProfileIsDeactivated = async (userId, activate) => await typesenseClient.collections("profiles").documents().update({
+    id: userId,
+    userIsDeactivated: activate ? 1 : 0
+})

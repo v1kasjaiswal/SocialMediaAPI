@@ -9,10 +9,14 @@ import postRouter from "./routes/post.routes.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 import connectDB from "./database/db.js";
 import { Redis } from "ioredis";
-import connectRabbitMQ from "./utils/amqp.util.js";
+import connectRabbitMQ, { consumeEvent } from "./utils/amqp.util.js";
+import * as postHandlers from "./handlers/post.event.handler.js"
 
 await connectDB();
 await connectRabbitMQ();
+
+await consumeEvent("profile.deactivated", postHandlers.handleProfilePostDeactivated);
+await consumeEvent("profile.reactivated", postHandlers.handlerProfilePostReactivated);
 
 const app = express();
 

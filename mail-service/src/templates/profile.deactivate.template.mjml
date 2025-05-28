@@ -40,7 +40,7 @@
     <mj-section background-color="#ffffff" border-radius="12px" padding="30px 20px">
       <mj-column>
         <mj-text font-size="18px" font-weight="500" color="#111">
-          Hey <strong>{{userRealName}}</strong>,
+          Hey <strong>{{userName}}</strong>,
         </mj-text>
 
         <mj-text>

@@ -43,3 +43,35 @@ export const handlePostDeleted = async (event) => {
     logger.error(`Error: Something Went Wrong, Unable to Cleanup Post!` + err);
   }
 };
+
+export const handlePostsDeactivation = async (event) => {
+  try {
+    const deactivatedPosts = await postsSearchModelHandlers.updatePostActivation(event.userId, true);
+
+    if (!deactivatedPosts) {
+      logger.error("Error: Something Went Wrong, Unable to Deactivate Posts!")
+      return;
+    }
+    
+    logger.info("Success: User Profile Posts Deactivated SuccessfullY!");
+  }
+  catch (err) {
+    logger.error("Error: Something Went Wrong, While Deactivating Posts For Search!" + err);
+  }
+}
+
+export const handlePostsReactivation = async (event) => {
+  try {
+    const reactivatedPosts = await postsSearchModelHandlers.updatePostActivation(event.userId, false);
+
+    if (!reactivatedPosts) {
+      logger.error("Error: Something Went Wrong, Unable to Reactivate Posts!");
+      return;
+    }
+
+    logger.info("Succss: User Profile posts Reactivated Successfully!");
+  }
+  catch (err) {
+    logger.error("Error: Something Went Wrong, While Reactivating Posts For Search!" + err);
+  }
+}

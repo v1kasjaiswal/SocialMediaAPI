@@ -35,4 +35,25 @@ export const publishEvent = async (routingKey, payload) => {
     logger.info(`Event Published Successfully! ${routingKey}`)
 } 
 
+export const consumeEvent = async (routingKey, callback) => {
+    if (!channel) {
+        await connectRabbitMQ();
+    }
+
+    const queue = await channel.assertQueue("", { exclusive: true });
+    await channel.bindQueue(queue.queue, EXCHANGE_NAME, routingKey);
+
+    channel.consume(queue.queue, (message) => {
+        if (message) {
+            const content = JSON.parse(message.content.toString());
+
+            callback(content);
+
+            channel.ack(message);
+        }
+    })
+
+    logger.info(`Subscribed to Event: ${routingKey}`);
+}
+
 export default connectRabbitMQ;
