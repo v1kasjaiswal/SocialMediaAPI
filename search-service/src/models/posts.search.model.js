@@ -64,7 +64,6 @@ export const fetchPosts = async (search) => {
         filter_by: "postPrivacy:=Public",
         sort_by: "createdAt:desc",
         prefix: true,
-        exclude_fields: "userId",
         query_by_weights: "2,1",
         typo_tokens_threshold: 3,
         per_page: 50   
@@ -74,6 +73,9 @@ export const fetchPosts = async (search) => {
 
     const filteredPosts = results.hits.filter(hit => !deactivatedUserIds.includes(hit.document.userId))
                                       .map(hit => hit.document)
+
+
+    logger.info(filteredPosts);
                             
     return filteredPosts.slice(0, 10);
 } 

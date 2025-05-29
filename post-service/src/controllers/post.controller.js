@@ -179,6 +179,14 @@ export const getPostById = async (req, res) => {
       })
     }
 
+    if (doesPostExists.userIsDeactivated) {
+      return res.status(300).json({
+        status: 300,
+        success: false,
+        message: "Error: Requested Post's User Profile Is Deactivated!"
+      })
+    }
+
     await req.redisClient.setex(cacheKey, 3600, JSON.stringify(doesPostExists));
 
     res.status(200).json({

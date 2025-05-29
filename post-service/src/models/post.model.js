@@ -14,7 +14,7 @@ export const createNewPost = async (userId, postDescription, postMedia, postPriv
     postHashTags: postHashTags
 })
 
-export const fetchAllPosts = async (limit, skip, sort) => await postCollection.find().limit(limit).skip(skip).sort(sort);
+export const fetchAllPosts = async (limit, skip, sort) => await postCollection.find({ userIsDeactivated: false }).limit(limit).skip(skip).sort(sort);
 
 export const fetchPostById = async (postId) => await postCollection.findById(postId)
 
