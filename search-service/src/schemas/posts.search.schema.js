@@ -21,7 +21,6 @@ const postSearchSchema = {
         { name: "postDescription", type: "string" },
         { name: "postHashTags", type: "string[]" },
         { name: "postPrivacy", type: "string", facet: true },
-        { name: "userIsDeactivated", type: "int32", facet: true },
         { name: "createdAt", type: "int64" }
     ],
     default_sorting_field: "createdAt"  

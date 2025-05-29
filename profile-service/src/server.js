@@ -10,7 +10,7 @@ import loggerMiddleware from "./middlewares/logger.middleware.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 import profileRouter from "./routes/profile.route.js";
 import connectRabbitMQ, { consumeEvent } from "./utils/amqp.util.js";
-import * as profileEventHandlers from "./handlers/profile.handler.js";
+import * as profileEventHandlers from "./handlers/profile.event.handler.js";
 
 await connectDB();
 await connectRabbitMQ();

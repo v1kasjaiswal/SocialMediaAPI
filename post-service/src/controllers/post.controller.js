@@ -1,5 +1,5 @@
 import logger from "../utils/logger.util.js";
-import validatePostSchema from "../validators/post.validator.js";
+import validatePostSchema, { validateUpdatePostSchema } from "../validators/post.validator.js";
 import * as postModelHandlers from "../models/post.model.js";
 import { publishEvent } from "../utils/amqp.util.js";
 
@@ -62,7 +62,6 @@ export const createPost = async (req, res) => {
       postDescription: newPost.postDescription,
       postHashTags: newPost.postHashTags,
       postPrivacy: newPost.postPrivacy,
-      userIsDeactivated: newPost.userIsDeactivate
     })
 
     res.status(201).json({
@@ -192,6 +191,94 @@ export const getPostById = async (req, res) => {
   catch (err) {
     logger.error("Error: Post Service - Get All Posts")
 
+    res.status(500).json({
+      status: 500,
+      success: false,
+      message: "Error: Internal Server Error!"+err
+    })
+  }
+}
+
+export const updatePostById = async (req, res) => {
+  try { 
+    const postId = req.params.postId;
+
+    if (!postId) {
+      return res.status(400).json({
+        status: 400,
+        success: false,
+        message: "Error: Post ID is a Mandatory Field!"
+      })
+    }
+
+    const postToBeUpdated = await postModelHandlers.fetchPostById(postId);
+
+    if (!postToBeUpdated) {
+      return res.status(400).json({
+        status: 400,
+        success: false,
+        message: "Error: Invalid or Requested Post ID Doesn't Exists!"
+      })
+    }
+
+    if (postToBeUpdated.userId.toString() !== req.userId) {
+      return res.status(300).json({
+        status: 300,
+        success: false,
+        message: "Error: Only Owner of the Post Can Update the Post!"
+      })
+    }
+
+    if (postToBeUpdated.userIsDeactivated) {
+      return res.status(403).json({
+        status: 403,
+        success: false,
+        message: "Error: Requested Post Id Can't Be Updated Because Profile Is Deactivated!"
+      })
+    }
+
+    const { postDescription, postPrivacy, postHashTags } = req.body;
+
+    const { error } = validateUpdatePostSchema(
+      postDescription,
+      postPrivacy,
+      postHashTags
+    );
+
+    if (error) {
+      logger.warn("Error: Post Update Validation Error!", error.details[0].message);
+
+      return res.status(300).json({
+        status: 300,
+        success: false,
+        message: error.details[0].message.replace(/"/g, "") || "Error: Something Went Wrong, While Validating Update Data!",
+      });
+    }
+
+    const updatedPost = await postModelHandlers.updatePostById(postId, postDescription, postPrivacy, postHashTags);
+
+    if (!updatedPost) {
+      return res.status(500).json({
+        status: 500,
+        success: false,
+        message: "Error: Something Went Wrong, While Update Post!"
+      })
+    }
+
+    await publishEvent("post.updated", {
+      postId: postId,
+      postDescription: postDescription,
+      postPrivacy: postPrivacy,
+      postHashTags: postHashTags
+    })
+
+    res.status(200).json({
+      status: 200,
+      success: true,
+      message: "Success: Post Updated Successfully!"
+    })
+  }
+  catch (err) {
     res.status(500).json({
       status: 500,
       success: false,

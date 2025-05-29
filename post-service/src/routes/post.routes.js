@@ -14,6 +14,8 @@ postRouter.get("/all", postController.getAllPosts)
 
 postRouter.get("/id/:postId", postController.getPostById);
 
+postRouter.patch("/id/:postId", postController.updatePostById);
+
 postRouter.delete("/id/:postId", postController.deletePostById);
 
 export default postRouter;

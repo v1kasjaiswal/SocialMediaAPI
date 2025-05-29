@@ -73,6 +73,14 @@ export const updateUserProfile = async (req, res) => {
             })
         }
 
+        if (userProfile.userIsDeactivated) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: User profile Is Deactivated!"
+            })
+        }
+
         if (userProfile.userId.toString() !== req.userId) {
             return res.status(300).json({
                 status: 300,

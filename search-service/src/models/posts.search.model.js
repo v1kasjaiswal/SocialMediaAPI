@@ -29,6 +29,7 @@
 import typesenseClient from "../config/typesense.config.js";
 import postSearchSchema from "../schemas/posts.search.schema.js";
 import logger from "../utils/logger.util.js";
+import redisClient from "../utils/redis.util.js";
 
 try {
     await typesenseClient.collections("posts").retrieve()
@@ -39,7 +40,7 @@ catch (err) {
 
 logger.info(`Success: Connected to Typesense Server!`)
 
-export const savePostCreated = async (userId, postId, postDescription, postHashTags, postPrivacy, userIsDeactivated) => await typesenseClient.collections("posts").documents().create({
+export const savePostCreated = async (userId, postId, postDescription, postHashTags, postPrivacy) => await typesenseClient.collections("posts").documents().create({
     id: postId,
     userId: userId,
     postId: postId, 
@@ -47,25 +48,34 @@ export const savePostCreated = async (userId, postId, postDescription, postHashT
     postHashTags: postHashTags,
     postPrivacy: postPrivacy,
     createdAt: Date.now(),
-    userIsDeactivated: userIsDeactivated ? 1 : 0
 })
-    
+
+export const savePostUpdated = async (postId, postDescription, postPrivacy, postHashTags) => await typesenseClient.collections("posts").documents().update({
+    id: postId,
+    postDescription: postDescription,
+    postPrivacy: postPrivacy,
+    postHashTags: postHashTags
+})
+
 export const fetchPosts = async (search) => {
     const results = await typesenseClient.collections("posts").documents().search({
         q: search,
         query_by: "postDescription,postHashTags",
-        filter_by: "postPrivacy:=Public && userIsDeactivated:=0",
+        filter_by: "postPrivacy:=Public",
         sort_by: "createdAt:desc",
         prefix: true,
         exclude_fields: "userId",
         query_by_weights: "2,1",
         typo_tokens_threshold: 3,
-        per_page: 10   
+        per_page: 50   
     })  
 
-    return results.hits.map(hit => hit.document)
+    const deactivatedUserIds = await redisClient.smembers("deactivated:userIds");
+
+    const filteredPosts = results.hits.filter(hit => !deactivatedUserIds.includes(hit.document.userId))
+                                      .map(hit => hit.document)
+                            
+    return filteredPosts.slice(0, 10);
 } 
 
 export const removePostDeleted = async (postId) => await typesenseClient.collections("posts").documents(postId).delete()
-
-export const updatePostActivation = async (userId, activate) => await typesenseClient.collections("posts").documents()

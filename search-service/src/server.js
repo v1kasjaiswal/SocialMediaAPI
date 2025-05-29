@@ -17,6 +17,7 @@ import * as profileSearchEvenHandlers from "./handlers/profiles.event.handler.js
 
 await connectRabbitMQ();
 await consumeEvent("post.created", postSearchEventHandlers.handlePostCreated);
+await consumeEvent("post.updated", postSearchEventHandlers.handlePostUpdated);
 await consumeEvent("post.deleted", postSearchEventHandlers.handlePostDeleted);
 
 await consumeEvent("profile.search", profileSearchEvenHandlers.handleProfileCreated);
@@ -25,8 +26,6 @@ await consumeEvent("profile.search.update", profileSearchEvenHandlers.handleProf
 await consumeEvent("search.deactivate", profileSearchEvenHandlers.handleProfileDeactivated)
 await consumeEvent("search.reactivate", profileSearchEvenHandlers.handlerProfileReactivated)
 
-await consumeEvent("posts.deactivated", postSearchEventHandlers.handlePostsDeactivation)
-await consumeEvent("posts.reactivated", postSearchEventHandlers.handlePostsReactivation);
 
 const app = express();
 

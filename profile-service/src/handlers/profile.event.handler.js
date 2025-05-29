@@ -1,6 +1,7 @@
 import * as profileModelHandlers from "../models/profile.model.js";
 import { publishEvent } from "../utils/amqp.util.js";
 import logger from "../utils/logger.util.js"
+import redisClient from "../utils/redis.util.js";
 
 export const createNewProfile = async (event) => {
     try {
@@ -48,6 +49,8 @@ export const deactivateProfile = async (event) => {
             return;
         }
 
+        await redisClient.sadd("deactivated:userIds", userId);
+
         await publishEvent("search.deactivate", {
             userId: deactivatedAccount.userId
         })
@@ -71,6 +74,8 @@ export const reactivateProfile = async (event) => {
             logger.error("Error: Something Went Wrong, While Reactivating User Account!");
             return;
         }
+
+        await redisClient.srem("deactivated:userIds", userId);
 
         await publishEvent("search.reactivate", {
             userId: reactivatedAccount.userId

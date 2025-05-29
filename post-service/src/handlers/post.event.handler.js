@@ -15,10 +15,6 @@ export const handleProfilePostDeactivated = async (event) => {
             return;
         }
 
-        await publishEvent("posts.deactivated", {
-            userId: event.userId
-        })
-
         logger.info("Profiles Post Deactivated Successfully!");
     }
     catch (err) {
@@ -36,10 +32,6 @@ export const handlerProfilePostReactivated = async (event) => {
             logger.error("Error: Something Went Wrong, While Adding Activated Profile's Post!")
             return;
         }
-
-        await publishEvent("posts.reactivated", {
-            userId: event.userId
-        })
 
         logger.info("Profile's Post Reactivated Successfully!");
     }

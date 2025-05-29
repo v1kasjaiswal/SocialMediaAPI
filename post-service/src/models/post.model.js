@@ -18,6 +18,12 @@ export const fetchAllPosts = async (limit, skip, sort) => await postCollection.f
 
 export const fetchPostById = async (postId) => await postCollection.findById(postId)
 
+export const updatePostById = async (postId, postDescription, postPrivacy, postHashTags) => await postCollection.findByIdAndUpdate(postId, {
+    postDescription: postDescription,
+    postPrivacy: postPrivacy,
+    postHashTags: postHashTags
+})
+
 export const deletePostById = async (postId) => await  postCollection.findByIdAndDelete(postId)
 
 export const fetchPostsCount = async () => await postCollection.countDocuments();
