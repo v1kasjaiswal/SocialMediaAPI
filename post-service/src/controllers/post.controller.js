@@ -265,6 +265,8 @@ export const updatePostById = async (req, res) => {
       })
     }
 
+    await invalidateCache(req, postId);
+
     await publishEvent("post.updated", {
       postId: postId,
       postDescription: postDescription,
