@@ -21,6 +21,7 @@ export const fetchPostById = async (postId) => await postCollection.findById(pos
 export const updatePostById = async (postId, postDescription, postPrivacy, postHashTags) => await postCollection.findByIdAndUpdate(postId, {
     postDescription: postDescription,
     postPrivacy: postPrivacy,
+    postIsEdited: true,
     postHashTags: postHashTags
 })
 

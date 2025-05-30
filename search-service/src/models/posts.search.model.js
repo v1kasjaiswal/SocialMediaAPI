@@ -45,6 +45,7 @@ export const savePostCreated = async (userId, postId, postDescription, postHashT
     userId: userId,
     postId: postId, 
     postDescription: postDescription,
+    postIsEdited: 0,
     postHashTags: postHashTags,
     postPrivacy: postPrivacy,
     createdAt: Date.now(),
@@ -53,6 +54,7 @@ export const savePostCreated = async (userId, postId, postDescription, postHashT
 export const savePostUpdated = async (postId, postDescription, postPrivacy, postHashTags) => await typesenseClient.collections("posts").documents().update({
     id: postId,
     postDescription: postDescription,
+    postIsEdited: 1,
     postPrivacy: postPrivacy,
     postHashTags: postHashTags
 })

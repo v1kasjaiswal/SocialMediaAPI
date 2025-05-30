@@ -116,7 +116,7 @@ export const getAllPosts = async (req, res) => {
       })
     }
 
-    const allPosts = await postModelHandlers.fetchAllPosts(limit, skip, sort)
+    let allPosts = await postModelHandlers.fetchAllPosts(limit, skip, sort)
 
     if (allPosts.length === 0) {
       return res.status(300).json({
@@ -125,6 +125,8 @@ export const getAllPosts = async (req, res) => {
         message: "Error: Currently There are No Posts to Display!"
       })
     }
+
+    allPosts = allPosts.filter(post => req.userId.toString() === post.userId.toString())
 
     await req.redisClient.setex(cacheKey, 300, JSON.stringify(allPosts))
 
@@ -184,6 +186,14 @@ export const getPostById = async (req, res) => {
         status: 300,
         success: false,
         message: "Error: Requested Post's User Profile Is Deactivated!"
+      })
+    }
+
+    if (doesPostExists.postPrivacy === "Private" && req.userId.toString() !== doesPostExists.userId.toString()) {
+      return res.status(403).json({
+        status: 403,
+        success: false,
+        message: "Error: Post Associated With This User Account Is Private!"
       })
     }
 

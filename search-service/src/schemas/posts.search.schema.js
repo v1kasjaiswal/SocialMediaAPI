@@ -19,6 +19,7 @@ const postSearchSchema = {
         { name: "userId", type: "string" },
         { name: "postId", type: "string" },
         { name: "postDescription", type: "string" },
+        { name: "postIsEdited", type: "int32", facet: true },
         { name: "postHashTags", type: "string[]" },
         { name: "postPrivacy", type: "string", facet: true },
         { name: "createdAt", type: "int64" }
