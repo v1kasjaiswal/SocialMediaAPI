@@ -11,7 +11,7 @@ const checkFileFilter = (req, file, cb) => {
     }
 }
 
-const multerMiddleware = multer({
+const mediaMulterMiddleware = multer({
     storage: storage,
     fileFilter: checkFileFilter,
     limits: {
@@ -19,4 +19,4 @@ const multerMiddleware = multer({
     }
 }).array("files", 10)
 
-export default multerMiddleware;
+export default mediaMulterMiddleware;

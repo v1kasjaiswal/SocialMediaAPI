@@ -1,4 +1,5 @@
 import * as mediaModelHandlers from "../models/media.model.js"
+import * as profilePicMediaHandlers from "../models/profile.pic.model.js";
 import * as imageKitHandlers from "../utils/imagekit.util.js"
 import logger from "../utils/logger.util.js"
 
@@ -66,6 +67,62 @@ export const uploadMedia = async (req, res) => {
             status: 500,
             success: false,
             message: "Error: Internal Server Error!"+err.message
+        })
+    }
+}
+
+export const uploadProfilePic = async (req, res) => {
+    try {
+        logger.info("Initialized Profile Pic File Upload Controller!")
+
+        if (!req.file) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: No Media File Found, Please Try Again!"
+            })
+        }
+
+        const userId = req.userId;
+
+        const { originalName } = req.file;
+
+        logger.info(`UserId: ${userId} | originalName: ${originalName}`);
+
+        logger.info("Initializing Media Upload Process!");
+
+        const uploadedProfilePicMedia = await imageKitHandlers.uploadMediaToImageKit(req.file)
+
+        if (!uploadedProfilePicMedia) {
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Something Went Wrong, While Uploading Media!"
+            })
+        }
+
+        const savedUploadedProfilePicMedia = await profilePicMediaHandlers.saveUploadedProfilePicMedia(userId, uploadedProfilePicMedia.fileId, uploadedProfilePicMedia.url);
+
+        if (!savedUploadedProfilePicMedia) {
+            return res.status(500).json({
+                status: 500,
+                success: false,
+                message: "Error: Something Went Wrong, While Saving Uploaded File!"
+            })
+        }
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "Success: Profile Pic Media Uploaded Successfully!",
+            media: savedUploadedProfilePicMedia
+        })
+    }
+    catch (err) {
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error!"+err
         })
     }
 }

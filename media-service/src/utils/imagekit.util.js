@@ -6,7 +6,7 @@ export const uploadMediaToImageKit = async (mediaFile) => {
         const uploadedMediaResponse = await imageKit.upload({
             file: mediaFile.buffer,
             fileName: `${Date.now()}_${mediaFile.originalname}`,
-            folder: "/posts",
+            folder: "/medias",
             useUniqueFileName: true
         })
 

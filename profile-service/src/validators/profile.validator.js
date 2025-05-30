@@ -3,7 +3,7 @@ import profileSchema from "../schema/profile.schema.js";
 
 const profileSchemaValidator = Joi.object({
     userRealName: Joi.string().required().trim().min(2).max(50).default("New User"),
-    userProfilePic: Joi.string().trim().uri().empty("").default("https://cdn-icons-png.flaticon.com/128/149/149071.png").empty(""),
+    userProfilePic: Joi.string().trim().empty("").default("https://cdn-icons-png.flaticon.com/128/149/149071.png").empty(""),
     userRole: Joi.string().required().trim().valid(...profileSchema.path("userRole").enumValues).default("Private User"),
     userBio: Joi.string().max(150).trim().empty(""),
     userSite: Joi.string().uri().empty("").trim(),
