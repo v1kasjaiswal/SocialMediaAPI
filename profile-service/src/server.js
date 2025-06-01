@@ -4,7 +4,7 @@ import helmet from "helmet";
 import essentialCreds from "./validators/creds.validator.js";
 import globalErrorHandler from "./middlewares/error.middleware.js";
 import logger from "./utils/logger.util.js";
-import { Redis } from "ioredis";
+import Redis from "ioredis";
 import connectDB from "./database/db.js";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
@@ -25,7 +25,10 @@ app.use(express.json())
 app.use(helmet())
 app.use(cors())
 
-const redisClient = new Redis(essentialCreds.REDIS_URI);
+const redisClient = new Redis({
+    host: "redis",
+    port: 6379
+});
 
 app.use(loggerMiddleware);
 app.use(apiRateLimiterMiddleware);

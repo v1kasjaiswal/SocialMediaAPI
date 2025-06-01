@@ -1,6 +1,5 @@
 import amqp from "amqplib";
-import essentialCreds from "../validators/creds.validator.js";
-import logger from "../../../post-service/src/utils/logger.util.js";
+import logger from "../utils/logger.util.js"
 
 let channel = null;
 let amqpConnection = null;
@@ -9,7 +8,11 @@ const EXCHANGE_NAME = "api_events"
 
 const connectRabbitMQ = async () => {
     try {
-        amqpConnection = await amqp.connect(essentialCreds.RABBITMQ_URL)
+        amqpConnection = await amqp.connect({
+            protocol: "amqp",
+            hostname: "rabbitmq",
+            port: 5672
+        })
         channel = await amqpConnection.createChannel();
 
         await channel.assertExchange(EXCHANGE_NAME, "topic", { durable: true })

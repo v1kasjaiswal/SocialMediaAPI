@@ -8,7 +8,7 @@ import globalErrorHandler from "./middlewares/error.middleware.js";
 import postRouter from "./routes/post.routes.js";
 import apiRateLimiterMiddleware from "./middlewares/rate.limiter.middleware.js";
 import connectDB from "./database/db.js";
-import { Redis } from "ioredis";
+import Redis from "ioredis";
 import connectRabbitMQ, { consumeEvent } from "./utils/amqp.util.js";
 import * as postHandlers from "./handlers/post.event.handler.js"
 
@@ -24,7 +24,10 @@ app.use(express.json())
 app.use(cors())
 app.use(helmet())
 
-const redisClient = new Redis(essentialCreds.REDIS_URI)
+const redisClient = new Redis({
+    host: "redis",
+    port: 6379
+})
 
 app.use(loggerMiddleware);
 app.use(apiRateLimiterMiddleware);

@@ -1,10 +1,12 @@
-import { Redis } from "ioredis";
+import Redis from "ioredis";
 import { rateLimit } from "express-rate-limit"
 import { RedisStore } from "rate-limit-redis";
 import logger from "../utils/logger.util.js";
-import essentialCreds from "../validators/creds.validator.js";
 
-const redisClient = new Redis(essentialCreds.REDIS_URI);
+const redisClient = new Redis({
+    host: "redis",
+    port: 6379
+})
 
 const apiEndpointLimiter = rateLimit({
     windowMs: 1 * 60 * 1000,

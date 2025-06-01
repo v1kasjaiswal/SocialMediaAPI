@@ -1,0 +1,156 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    env_file: ./api-gateway/.env
+    depends_on:
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      mail-service:
+        condition: service_started
+      media-service:
+        condition: service_started
+      post-service:
+        condition: service_started
+      profile-service:
+        condition: service_started
+      search-service:
+        condition: service_started
+    environment:
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672/
+
+  auth-service:
+    build: ./auth-service
+    restart: unless-stopped
+    env_file: ./auth-service/.env
+    depends_on:
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      mail-service:
+        condition: service_started
+    environment:
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672/
+
+  mail-service:
+    build: ./mail-service
+    restart: unless-stopped
+    env_file: ./mail-service/.env
+    depends_on:
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672/
+
+  media-service:
+    build: ./media-service
+    restart: unless-stopped
+    env_file: ./media-service/.env
+    depends_on:
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672/
+
+  post-service:
+    build: ./post-service
+    restart: unless-stopped
+    env_file: ./post-service/.env
+    depends_on:
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      media-service:
+        condition: service_started
+    environment: 
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672/
+
+  profile-service:
+    build: ./profile-service
+    restart: unless-stopped
+    env_file: ./profile-service/.env
+    depends_on:
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672/
+
+  search-service:
+    build: ./search-service
+    restart: unless-stopped
+    env_file: ./search-service/.env
+    depends_on:
+      typesense:
+        condition: service_started
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    environment: 
+      - REDIS_URI=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672/
+
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  typesense:
+    image: typesense/typesense:28.0
+    restart: unless-stopped
+    ports:
+      - "8108:8108"
+    env_file: ./.env
+    environment:
+      - TYPESENSE_DATA_DIR=/data
+    volumes:
+      - typesense-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8108/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  typesense-data:
+    driver: local
