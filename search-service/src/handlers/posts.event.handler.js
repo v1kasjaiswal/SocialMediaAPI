@@ -34,7 +34,7 @@ export const handlePostUpdated = async (event) => {
       event.postHashTags
     )
 
-    if (savedPostUpdated) {
+    if (!savedPostUpdated) {
       logger.error("Error: Something Went Wrong, Unable to Save Updated Post!");
 
       return;

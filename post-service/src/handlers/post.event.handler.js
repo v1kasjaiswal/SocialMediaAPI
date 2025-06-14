@@ -1,6 +1,5 @@
 import logger from "../utils/logger.util.js"
 import * as postModelHandlers from "../models/post.model.js"
-import { publishEvent } from "../utils/amqp.util.js";
 
 export const handleProfilePostDeactivated = async (event) => {
     try {

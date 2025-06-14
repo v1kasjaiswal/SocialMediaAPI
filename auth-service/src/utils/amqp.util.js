@@ -1,6 +1,5 @@
 import amqp from "amqplib";
 import logger from "./logger.util.js";
-import essenstialCreds from "../validators/creds.validator.js";
 
 let amqpConnection = null
 let channel = null

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import profileSchema from "../schema/profile.schema.js";
+import profileSchema from "../schemas/profile.schema.js";
 
 const profileDB = mongoose.connection.useDb("ProfileDB")
 

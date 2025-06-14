@@ -2,7 +2,6 @@ import fs from "fs/promises"
 import path from "path"
 import logger from "./logger.util.js";
 import mjml2html from "mjml";
-import { log } from "console";
 
 export const getVerifyHtmlTemplate = async (userEmailVerifyToken) => {
     try {
