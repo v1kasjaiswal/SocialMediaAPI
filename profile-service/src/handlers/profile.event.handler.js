@@ -16,6 +16,10 @@ export const createNewProfile = async (event) => {
             return;
         }
 
+        await publishEvent("socialgraph.create", {
+            profileId: newProfile._id.toString()
+        })
+
         await publishEvent("profile.search", {
             userId: newProfile.userId,
             userName: newProfile.userName,

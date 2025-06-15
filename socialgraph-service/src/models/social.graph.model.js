@@ -5,7 +5,19 @@ const socialGraphDB = mongoose.connection.useDb("socialGraphDB");
 
 const socialGraphCollection = socialGraphDB.model("socialGraph", socialGraphSchema);
 
-export const fetchUserId = async (userId) => await socialGraphCollection.findById(userId);
+export const fetchUserId = async (profileId) => await socialGraphCollection.findOne({ profileId: profileId });
+
+export const createSocialgraphProfile = async (profileId) => await socialGraphCollection.create({ profileId: profileId, followers: [], followings: []})
+
+export const addToProfileFollowings = async (signedInUser, userProfileToFollow) => await socialGraphCollection.findByIdAndUpdate(signedInUser, 
+    { $addToSet: { followings: userProfileToFollow } },
+    { new: true }
+)
+
+export const addToProfileFollowers = async (signedInUser, userProfileToFollow) => await socialGraphCollection.findByIdAndUpdate(userProfileToFollow, 
+    { $addToSet: { followers: signedInUser } },
+    { new: true }
+)
 
 export const fetchFollowers = async (userId) => {
     const followersDoc = await socialGraphCollection.findById(userId);
@@ -24,4 +36,3 @@ export const fetchFollowings = async (userId) => {
         followingsCount: followingsDoc.followings.length
     }
 }
-

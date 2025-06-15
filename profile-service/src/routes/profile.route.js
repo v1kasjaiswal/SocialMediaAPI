@@ -14,4 +14,8 @@ profileRouter.patch("/u/:userName", profileController.updateUserProfile);
 
 profileRouter.delete("/u/:userName", profileController.requestDeactivateUserProfile);
 
+profileRouter.post("/u/:userName/follow", profileController.requestFollowUserProfile);
+
+profileRouter.delete("/u/:userName/follow", profileController.requesteUnfollowUserProfile);
+
 export default profileRouter;

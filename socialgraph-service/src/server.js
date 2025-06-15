@@ -7,8 +7,17 @@ import globalErrorHandler from "./middlewares/error.middleware.js";
 import connectDB from "./database/db.js";
 import socialGraphRouter from "./routes/social.graph.route.js";
 import loggerMiddleware from "./middlewares/logger.middleware.js";
+import connectRabbitMQ, { consumeEvent } from "./utils/amqp.util.js";
+import * as socialGraphEventHandler from "./handlers/social.graph.handler.js";
 
 await connectDB();
+
+await connectRabbitMQ();
+
+await consumeEvent("socialgraph.create", socialGraphEventHandler.createNewSocialgraphProfile);
+
+await consumeEvent("profile.follow", socialGraphEventHandler.followSocialgraphProfile);
+await consumeEvent("profile.unfollow", socialGraphEventHandler.unFollowSocialgraphProfile);
 
 const app = express();
 

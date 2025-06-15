@@ -1,49 +1,6 @@
 import logger from "../utils/logger.util.js"
 import * as socialGraphModelHandlers from "../models/social.graph.model.js";
 
-
-export const socialGraphFollowController = async (req, res) => {
-    try {
-        const { userId } = req.query;
-
-        if (!userId) {
-            logger.error("Error: User Id is Mandatory Or Invalid User Id!");
-
-            return res.status(500).json({
-                status: 500,
-                success: false,
-                message: "Error: User Id is Mandatory Or Invalid User Id!"
-            })
-        }
-
-
-    }
-    catch (err) {
-        logger.error("Error: Internal Server Error!");
-
-        res.status(500).json({
-            status: 500,
-            success: false,
-            message: "Error: Internal Server Error!"+err
-        })
-    }
-}
-
-export const socialGraphUnfollowController = async (req, res) => {
-    try {
-
-    }
-    catch (err) {
-        logger.error("Error: Internal Server Error!");
-
-        res.status(500).json({
-            status: 500,
-            success: false,
-            message: "Error: Internal Server Error!"+err
-        })
-    }
-}
-
 export const socialGraphFollowersController = async (req, res) => {
     try {
         const { userId } = req.query

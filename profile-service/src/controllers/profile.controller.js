@@ -214,3 +214,155 @@ export const requestDeactivateUserProfile = async (req, res) => {
         })
     }
 }
+
+export const requestFollowUserProfile = async (req, res) => {
+    try {
+        const signedInUser = req.userId;
+
+        if (!signedInUser) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: Authorized Users Are Aollowed, Please SignIn Again!"
+            })
+        }
+
+        const doesSignedInUserProfileExists = await profileModelHandlers.fetchProfileById(signedInUser);
+
+        if (!doesSignedInUserProfileExists) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Requested User Profile Is Invalid Or Doesn't Exists!"
+            })
+        }
+
+        const userProfileToFollow = req.params.userName;
+
+        if (!userProfileToFollow) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                messsage: "Error: User Name is a Mandatory Field!"
+            })
+        }
+
+        const doesUserProfileExists = await profileModelHandlers.fetchProfile(userProfileToFollow);
+
+        if (!doesUserProfileExists) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Requested User Profile To Follow is Invalid Or Dodesn't Exists!"
+            })
+        }
+
+        if (doesUserProfileExists.userId === signedInUser) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: User Profiles Cannot Follow Themselves!"
+            })
+        }
+
+        if (doesUserProfileExists.userIsDeactivated) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: Requested User Profile To Follow Is Currently Deactivated!"
+            })
+        }
+
+        await publishEvent("profile.follow", {
+            signedInUser: doesSignedInUserProfileExists._id.toString(),
+            userProfileToFollow: doesUserProfileExists._id.toString()
+        })
+
+        res.status(200).json({
+            status: 200,
+            succcess: true,
+            message: "Success: " + (doesUserProfileExists.userRole === "Private User" ? "Follow Request Sent To User Profile!" : "User Profile Followed Successfully!")
+        })
+    }
+    catch (err) {
+        logger.error("Error: Internal Server Error!"+err);
+
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error!"+err
+        })
+    }
+}
+
+export const requesteUnfollowUserProfile = async (req, res) => {
+    try {
+        const signedInUser = req.userId;
+
+        if (!signedInUser) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: Authorized Users Are Allowed, Please SignIn Again!"
+            })
+        }
+
+        const doesSignedInUserProfileExists = await profileModelHandlers.fetchProfileById(signedInUser);
+
+        if (!doesSignedInUserProfileExists) {
+            return res.status(400).json({
+                status: 400,
+                succeess: false,
+                message: "Error: Requested SignedIn User Profile Is Invalid Or Doesn't Exists!"
+            })
+        }
+
+        const userProfileToUnFollow = req.params.userName;
+
+        if (userProfileToUnFollow) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: User Name Is A Mandatory Field!"
+            })
+        }
+
+        const doesUserProfileExists = await profileModelHandlers.fetchProfile(userProfileToUnFollow);
+
+        if (!doesUserProfileExists) {
+            return res.status(400).json({
+                status: 400,
+                success: false,
+                message: "Error: Requested User Profile Is Invalid Or Doesn't Exists!"
+            })
+        }
+
+        if (doesUserProfileExists.userId === userProfileToUnFollow) {
+            return res.status(300).json({
+                status: 300,
+                success: false,
+                message: "Error: User Profle Unable to UnFollow Themselves!" 
+            })
+        }
+
+        await publishEvent("profile.unfollow", {
+            signedInUser: doesSignedInUserProfileExists._id.toString(),
+            userProfileToUnFollow: doesUserProfileExists._id.toString()
+        })
+
+        res.status(200).json({
+            status: 200,
+            success: true,
+            message: "Success: User Profile Unfollowed Successfully!"
+        })
+    }
+    catch (err) {
+        logger.error("Error: Internal Server Error!"+err);
+
+        res.status(500).json({
+            status: 500,
+            success: false,
+            message: "Error: Internal Server Error!"+err
+        })
+    }
+}

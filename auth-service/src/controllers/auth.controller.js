@@ -432,10 +432,6 @@ export const verifyUserEmail = async (req, res) => {
             userIsDeactivated: doesUserExists.userIsDeactivated
         })
 
-        await publishEvent("socialgraph.create", {
-            userId: doesUserExists._id
-        })
-
         await guardianTokenModelHandlers.deleteGuardianToken(doesTokenExists._id)
 
         res.status(200).json({

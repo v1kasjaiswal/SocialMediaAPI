@@ -22,7 +22,9 @@ export const updateProfile = async (profileId, userRealName, userProfilePic, use
     userGender: userGender
 }, { new: true })
 
-export const fetchProfile = async (userName) => await profileCollection.findOne({ userName: userName.toLowerCase() })
+export const fetchProfile = async (userName) => await profileCollection.findOne({ userName: userName.toLowerCase() });
+
+export const fetchProfileById = async (userId) => await profileCollection.findOne({ userId: userId });
 
 export const updateIsDeactivateProfile = async (userId, activate) => await profileCollection.findOneAndUpdate({ userId: userId }, {
     userIsDeactivated: activate

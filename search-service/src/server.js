@@ -10,7 +10,7 @@ import searchRouter from "./routes/search.route.js";
 import connectRabbitMQ from "./utils/amqp.util.js";
 import { consumeEvent } from "./utils/amqp.util.js";
 import * as postSearchEventHandlers from "./handlers/posts.event.handler.js"
-import * as profileSearchEvenHandlers from "./handlers/profiles.event.handler.js"
+import * as profileSearchEventHandlers from "./handlers/profiles.event.handler.js"
 // import connectDB from "./database/db.js";
 
 // await connectDB();
@@ -20,11 +20,11 @@ await consumeEvent("post.created", postSearchEventHandlers.handlePostCreated);
 await consumeEvent("post.updated", postSearchEventHandlers.handlePostUpdated);
 await consumeEvent("post.deleted", postSearchEventHandlers.handlePostDeleted);
 
-await consumeEvent("profile.search", profileSearchEvenHandlers.handleProfileCreated);
-await consumeEvent("profile.search.update", profileSearchEvenHandlers.handleProfileUpdated);
+await consumeEvent("profile.search", profileSearchEventHandlers.handleProfileCreated);
+await consumeEvent("profile.search.update", profileSearchEventHandlers.handleProfileUpdated);
 
-await consumeEvent("search.deactivate", profileSearchEvenHandlers.handleProfileDeactivated)
-await consumeEvent("search.reactivate", profileSearchEvenHandlers.handlerProfileReactivated)
+await consumeEvent("search.deactivate", profileSearchEventHandlers.handleProfileDeactivated)
+await consumeEvent("search.reactivate", profileSearchEventHandlers.handlerProfileReactivated)
 
 
 const app = express();
