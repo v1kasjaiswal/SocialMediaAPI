@@ -62,7 +62,7 @@ export const followSocialgraphProfile = async (event) => {
 
 export const unFollowSocialgraphProfile = async (event) => {
     try {
-        const { signedInUser, userProfileToUnFollow } = event;
+        const { signedInUser, userProfileToUnFollow } = event;  
     }
     catch (err) {
         logger.error(`Error: Internal Server Error! ${err}`);
